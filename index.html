@@ -587,7 +587,7 @@ function weightTrend(){
   const inRange=(a,b)=>w.filter(x=>x.date>a&&x.date<=b).map(x=>+x.weight);
   const recent=inRange(addDays(t,-7),t),before=inRange(addDays(t,-14),addDays(t,-7));
   const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
-  const rate=recent.length>=2&&before.length>=2?avg(recent)-avg(before):null;
+  const rate=recent.length>=2&&before.length>=2?+(avg(recent)-avg(before)).toFixed(2):null;
   return{latest:w.at(-1),rate,recentN:recent.length,beforeN:before.length};
 }
 
@@ -1055,7 +1055,7 @@ document.addEventListener('pointermove',e=>{
 const weightNow=()=>+(latest(app.bodyweights)?.weight??app.profile.weight)||0;
 function weightLine(){
   const tr=weightTrend(),go=app.profile.goalWeight-weightNow();
-  if(tr.rate!=null)return[`${sgn(tr.rate,2)} kg this week`,tr.rate<0?'bad':tr.rate>=.1&&tr.rate<=.5?'good':''];
+  if(tr.rate!=null)return[`${sgn(tr.rate,2)} kg this week`,tr.rate<0?'bad':tr.rate>=.1&&tr.rate<=.7?'good':''];
   return go>0?[`${go.toFixed(1)} kg to go`,'']:['Goal reached','good'];
 }
 /* how far through a day's workout you are today */
@@ -1073,7 +1073,7 @@ function notes(){
     else if(yn.calories<p.calories*.9)out.push({c:'bad',t:'Calories were low yesterday',s:`${nf(yn.calories)} of ${nf(p.calories)}`});
     else out.push({c:'good',t:'Food was on target yesterday',s:`${nf(yn.calories)} kcal, ${nf(yn.protein)} g protein`});
   }
-  if(tr.rate!=null)out.push(tr.rate<.1?{c:tr.rate<0?'bad':'',t:tr.rate<0?'Weight is dropping':'Weight is flat',s:`${sgn(tr.rate,2)} kg this week`,b:['Fix','openWeightCheck()']}:tr.rate>.5?{t:'Gaining a bit fast',s:`${sgn(tr.rate,2)} kg this week`,b:['Fix','openWeightCheck()']}:{c:'good',t:'Weight is on track',s:`${sgn(tr.rate,2)} kg this week`});
+  if(tr.rate!=null)out.push(tr.rate<.1?{c:tr.rate<0?'bad':'',t:tr.rate<0?'Weight is dropping':'Weight is flat',s:`${sgn(tr.rate,2)} kg this week`,b:['Fix','openWeightCheck()']}:tr.rate>.7?{t:'Gaining a bit fast',s:`${sgn(tr.rate,2)} kg this week`,b:['Fix','openWeightCheck()']}:{c:'good',t:'Weight is on track',s:`${sgn(tr.rate,2)} kg this week`});
   const mp=app.meals?.plan;if(mp){const di=mp.days.findIndex(d=>d.date===t),df=di>=0?defrost(di):[];if(df.length)out.push({t:'Freezer to fridge',s:esc(thawTxt(df)),b:['Done',`thawed('${t}')`]});
     if(daysBetween(t,mp.days.at(-1).date)<=0)out.push({t:'Time to plan next week',s:'Your meal plan is finishing',b:['Plan','openPicks()']});}
   const since=addDays(t,-7),pb=[];
@@ -1274,7 +1274,7 @@ PAGES.food=()=>{
   ${goalRings(n,p)}
   ${recents().length?sec('Add again',recents().slice(0,3).map((f,i)=>row({t:esc(f.n||nf(f.calories)+' kcal'),s:f.n?foodTxt(f):`${nf(f.protein)} g protein`,end:ic('plus'),chev:false,act:`addRecent(${i})`}))):''}
   <div class="sec">Last 7 days${(()=>{const l=[7,6,5,4,3,2,1].map(i=>foodFor(addDays(t,-i))).filter(Boolean);return l.length?` · ${l.filter(foodHit).length} of ${l.length} on target`:'';})()}</div><div class="card pad"><div class="week">${[7,6,5,4,3,2,1].map(i=>{const d=addDays(t,-i),f=foodFor(d),h=foodHit(f);return`<button onclick="openFoodDay('${d}')" aria-label="${fmtDate(d)}: ${f?(h?'on target':'under target'):'not logged'}"><i class="${f?(h?'g':'r'):''}">${f?ic(h?'check':'x'):''}</i>${fmtDate(d,{weekday:'narrow'})}</button>`;}).join('')}</div></div>
-  ${tiles([({t:'You burn',v:b.ready?`<b>${nf(b.tdee)}</b> a day`:'Not enough data',act:'openBurn()'}),({t:'Weight check',v:tr.rate==null?'Not enough data':`${sgn(tr.rate,2)} kg`,c:tr.rate==null?'':tr.rate<0?'bad':tr.rate>=.1&&tr.rate<=.5?'good':'',act:'openWeightCheck()'})])}`;
+  ${tiles([({t:'You burn',v:b.ready?`<b>${nf(b.tdee)}</b> a day`:'Not enough data',act:'openBurn()'}),({t:'Weight check',v:tr.rate==null?'Not enough data':`${sgn(tr.rate,2)} kg`,c:tr.rate==null?'':tr.rate<0?'bad':tr.rate>=.1&&tr.rate<=.7?'good':'',act:'openWeightCheck()'})])}`;
 };
 function putFood(date,add){
   const c=foodFor(date)||{date,calories:0,protein:0,carbs:0,fats:0,creatine:false},nx={...c};FK.forEach(([k])=>nx[k]=(+c[k]||0)+(+add[k]||0));
@@ -1433,8 +1433,8 @@ function openBurn(){sheet(()=>{const b=burnEstimate(),p=app.profile;
   ${Math.abs(diff)>=100&&!wait?`<button class="pill p w" style="margin-top:18px" onclick="setCals(${b.target})">Use ${nf(b.target)}</button>`:''}`;});}
 function openWeightCheck(){sheet(()=>{const tr=weightTrend(),p=app.profile,r=tr.rate,t=todayISO();
   if(r==null)return head('Weight check')+tiles([({t:'Weigh-ins this week',v:`${tr.recentN||0} of 2`}),({t:'The week before',v:`${tr.beforeN||0} of 2`})]);
-  const ok=r>=.1&&r<=.5,to=p.calories+(r<.1?150:-150),wait=app.calAdjustedOn&&daysBetween(app.calAdjustedOn,t)<14;
-  return`${head('Weight check')}<div class="big m ${ok?'good':r<0?'bad':''}">${sgn(r,2)}<span class="u">kg</span></div><div class="sub">this week</div>${tiles([({t:'Aim for',v:'+0.1 to +0.5 kg'}),({t:'Calorie target',v:nf(p.calories)}),!ok&&wait?({t:'Next change',v:fmtDate(addDays(app.calAdjustedOn,14))}):''])}
+  const ok=r>=.1&&r<=.7,to=p.calories+(r<.1?150:-150),wait=app.calAdjustedOn&&daysBetween(app.calAdjustedOn,t)<14;
+  return`${head('Weight check')}<div class="big m ${ok?'good':r<0?'bad':''}">${sgn(r,2)}<span class="u">kg</span></div><div class="sub">this week</div>${tiles([({t:'Aim for',v:'+0.1 to +0.7 kg'}),({t:'Calorie target',v:nf(p.calories)}),!ok&&wait?({t:'Next change',v:fmtDate(addDays(app.calAdjustedOn,14))}):''])}
   ${!ok&&!wait?`<button class="pill p w" style="margin-top:18px" onclick="setCals(${to})">Change to ${nf(to)}</button>`:''}`;});}
 function setCals(v){change(`Target is now ${nf(v)}`,()=>{app.profile.calories=v;app.calAdjustedOn=todayISO();});}
 
