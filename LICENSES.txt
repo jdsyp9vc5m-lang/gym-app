@@ -246,3 +246,5 @@ https://github.com/vulovix/body-muscles
 
 Food data: Open Food Facts (https://world.openfoodfacts.org), Open Database License. Looked up live, not stored here.
 Exercise photos: loaded from https://github.com/yuhonas/free-exercise-db, not stored here.
+
+Food photos (food/): public domain or CC0, from the PD12M collection (https://huggingface.co/datasets/Spawning/PD12M) and Wikimedia Commons, cropped and resized.
