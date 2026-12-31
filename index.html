@@ -226,6 +226,23 @@ select.pick{appearance:none;-webkit-appearance:none;width:100%;min-height:52px;b
 .cam>i{position:absolute;inset:26% 12%;border:2.5px solid #fff;border-radius:24px;box-shadow:0 0 0 400px rgba(0,0,0,.38);pointer-events:none;}
 .cam .round{position:absolute;right:12px;bottom:12px;background:rgba(0,0,0,.6);color:#fff;} .cam.off{display:none;}
 
+/* meals */
+.meal{align-items:center;} .meal .l{padding:2px 0;} button.lead{position:relative;} button.lead::after{content:"";position:absolute;inset:-12px;} .meal .l small:first-child{margin:0 0 2px;} .meal .step1{font-weight:400;line-height:1.38;}
+.gone .l,.gone .v{opacity:.5;} .meal .lead:not(.on){box-shadow:inset 0 0 0 1.5px var(--dim);background:none;} button.row .lead:not(.on){box-shadow:inset 0 0 0 1.5px var(--dim);background:none;} .row .lead svg.i{width:14px;height:14px;}
+.lead:has(>svg.i:only-child){flex:none;} .tag{font-size:13px;font-weight:600;color:var(--dim);background:var(--tile);border-radius:99px;padding:7px 13px;}
+.whn{text-align:center;font-weight:600;font-size:19px;margin:16px 0 2px;} .whn small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px;}
+.week i{font-style:normal;font-weight:600;font-size:14px;color:var(--text);} .week i.now{background:var(--btn);color:var(--btn-ink);box-shadow:none;}
+.wkh,.wkr{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px 54px;gap:8px;} .wkh{padding:0 18px;text-align:center;margin-bottom:-8px;} .wkr .pill{padding:0;}
+
+/* food photos and cooking */
+.fp{width:62px;height:62px;border-radius:18px;object-fit:cover;flex:none;background:var(--fill);display:block;} .fp0{display:grid;place-items:center;color:var(--dim);} .fp0 svg.i{width:24px!important;height:24px!important;}
+.mb{display:flex;align-items:center;gap:13px;flex:1;min-width:0;} .meal:has(.mb){padding-left:14px;} .gone .fp{opacity:.5;} .mb .l small:last-child{margin-top:2px;}
+.fp.big1{width:100%;height:auto;aspect-ratio:4/3;border-radius:28px;margin:0 0 18px;} .kc{display:flex;align-items:flex-end;justify-content:space-between;gap:10px;} .kc>div:first-child{min-width:0;} .kc .sub{font-size:14px;line-height:1.35;text-wrap:balance;} .tst{display:flex;gap:8px;flex:none;} .tst .on{background:var(--btn);color:var(--btn-ink);}
+.fgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 12px;margin-top:16px;} .fc{display:flex;flex-direction:column;gap:3px;min-width:0;transition:transform .3s var(--spring);} .fc .fp{width:100%;height:auto;aspect-ratio:4/3;border-radius:24px;margin-bottom:5px;} .fc b{font-size:16px;font-weight:600;line-height:1.2;letter-spacing:-.02em;padding:0 6px;} .fc small{font-size:13px;color:var(--dim);padding:0 6px;}
+.scrl{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:14px -14px 0;padding:0 14px 4px;} .scrl::-webkit-scrollbar{display:none;} .scrl .pill{flex:none;} #bq{-webkit-appearance:none;border-radius:26px;}
+.ckt{font-size:30px;font-weight:600;line-height:1.28;letter-spacing:-.025em;margin:26px 0 28px;min-height:190px;overflow-wrap:anywhere;} .ckn{display:flex;gap:10px;margin-top:14px;} .ckn .pill{flex:1;min-height:64px;font-size:19px;}
+.ctm{display:flex;align-items:center;gap:12px;background:var(--tile);border-radius:24px;padding:8px 8px 8px 18px;margin-top:12px;} .ctm span{flex:1;color:var(--dim);font-size:15px;} .ctm b{font-size:26px;font-weight:700;letter-spacing:-.03em;font-variant-numeric:tabular-nums;} .ctm.end b{color:var(--good);}
+
 /* rest timer and toast */
 .rest{position:fixed;z-index:90;top:calc(var(--st) + 8px);left:50%;transform:translate(-50%,-100px);display:flex;align-items:center;gap:6px;background:var(--glass2);border-radius:999px;padding:5px 6px 5px 20px;height:52px;transition:transform .5s var(--ease),visibility 0s .5s;visibility:hidden;}
 .rest.on{transform:translate(-50%,0);visibility:visible;transition-delay:0s;}
@@ -858,6 +875,8 @@ const IC={
  heart:'<path d="M12 20s-7.500-4.600-7.500-10.200A4.200 4.200 0 0 1 12 7.300a4.200 4.200 0 0 1 7.500 2.500C19.500 15.400 12 20 12 20z"/>',
  ruler:'<rect x="2.500" y="8" width="19" height="8" rx="2"/><path d="M7 8v3M11 8v4M15 8v3M19 8v0"/>',
  scan:'<path d="M4 8V6a2 2 0 0 1 2-2h2M16 4h2a2 2 0 0 1 2 2v2M20 16v2a2 2 0 0 1-2 2h-2M8 20H6a2 2 0 0 1-2-2v-2M8 8.500v7M12 8.500v7M16 8.500v7"/>',bolt:'<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>',
+ cart:'<path d="M3 4.500h2.500l2.200 10.500h9.800l2-7.500H6.200"/><circle cx="9" cy="19" r="1.300"/><circle cx="16.500" cy="19" r="1.300"/>',shuffle:'<path d="M3.500 7.500h3.200c4.600 0 5.400 9 10 9h3.300M3.500 16.500h3.200c1.700 0 2.900-1.200 3.900-2.800M13.200 9.800c.9-1.300 2-2.300 3.500-2.300H20M17.500 5L20 7.500 17.500 10M17.500 14l2.500 2.500-2.500 2.500"/>',pot:'<path d="M5 10h14v6.500a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.500 12H5M19 12h2.500M9 6.800V4.500M12 6.800V3.500M15 6.800V4.500"/>',ban:'<circle cx="12" cy="12" r="8.500"/><path d="M6 6l12 12"/>',pin:'<path d="M12 21s-6.500-6-6.500-11a6.500 6.500 0 0 1 13 0c0 5-6.500 11-6.500 11z"/><circle cx="12" cy="10" r="2.300"/>',book:'<path d="M12 6.500C10 5 7.500 4.500 4 4.500v14c3.500 0 6 .5 8 2 2-1.500 4.500-2 8-2v-14c-3.500 0-6 .5-8 2zM12 6.500v14"/>',
+ snow:'<path d="M12 3v18M4.200 7.500l15.600 9M19.800 7.500l-15.600 9"/>',
  x:'<path d="M6 6l12 12M18 6L6 18"/>',check:'<path d="M5 12.500l4.500 4.500L19 7.500"/>',right:'<path d="M9 5l7 7-7 7"/>',left:'<path d="M15 5l-7 7 7 7"/>',down:'<path d="M5 9l7 7 7-7"/>',up:'<path d="M12 19V5M6 11l6-6 6 6"/>'
 };
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" aria-hidden="true">${IC[n]}</svg>`;
@@ -1055,6 +1074,8 @@ function notes(){
     else out.push({c:'good',t:'Food was on target yesterday',s:`${nf(yn.calories)} kcal, ${nf(yn.protein)} g protein`});
   }
   if(tr.rate!=null)out.push(tr.rate<.1?{c:tr.rate<0?'bad':'',t:tr.rate<0?'Weight is dropping':'Weight is flat',s:`${sgn(tr.rate,2)} kg this week`,b:['Fix','openWeightCheck()']}:tr.rate>.5?{t:'Gaining a bit fast',s:`${sgn(tr.rate,2)} kg this week`,b:['Fix','openWeightCheck()']}:{c:'good',t:'Weight is on track',s:`${sgn(tr.rate,2)} kg this week`});
+  const mp=app.meals?.plan;if(mp){const di=mp.days.findIndex(d=>d.date===t),df=di>=0?defrost(di):[];if(df.length)out.push({t:'Freezer to fridge',s:esc(thawTxt(df)),b:['Done',`thawed('${t}')`]});
+    if(daysBetween(t,mp.days.at(-1).date)<=0)out.push({t:'Time to plan next week',s:'Your meal plan is finishing',b:['Plan','openPicks()']});}
   const since=addDays(t,-7),pb=[];
   new Set(app.exerciseLogs.filter(l=>l.date>=since).map(l=>l.exercise)).forEach(n=>{
     const m=f=>Math.max(0,...app.exerciseLogs.filter(l=>l.exercise===n&&f(l)).map(l=>e1rm(l.weight,l.reps))),b=m(l=>l.date<since);
@@ -1068,7 +1089,7 @@ function openNotes(){sheet(()=>{const n=notes();return head('Notes')+(n.length?c
 PAGES.home=()=>{
   const p=app.profile,t=todayISO(),rec=recovery(),n=foodFor(t)||{calories:0,protein:0},[wl,wc]=weightLine();
   const day=viewDay(),doneToday=app.sessions.filter(s=>s.date===t).map(s=>s.day),pr=dayProgress(day),live=pr.done>0&&!doneToday.includes(day);
-  const ws=weekStart(t),td=trainingDates(),wk=[0,1,2,3,4,5,6].filter(i=>td.has(addDays(ws,i))).length,nn=notes().length;
+  const ws=weekStart(t),td=trainingDates(),wk=[0,1,2,3,4,5,6].filter(i=>td.has(addDays(ws,i))).length,nn=notes().length,nm=nextMeal();
   const left=p.calories-n.calories,pl=p.protein-n.protein;
   return`<div class="top"><span class="date">${new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})}</span><button class="round" onclick="go('settings')" aria-label="Settings">${esc((p.name||'?').trim()[0]||'?').toUpperCase()}</button></div>
   <button class="card hero" onclick="openWeight()" aria-label="Bodyweight"><div class="big">${cu(weightNow(),1)}<span class="u">kg</span></div><div class="sub ${wc}">${wl}</div>${tube(p.goalWeight===p.weight?100:pct((weightNow()-p.weight)/(p.goalWeight-p.weight),1))}</button>
@@ -1080,10 +1101,10 @@ PAGES.home=()=>{
     ({t:'Calories left',v:left>0?`<b>${nf(left)}</b>`:'Done',c:left>0?'':'good',act:"go('food')"}),
     ({t:'Protein left',v:pl>0?`<b>${nf(pl)}</b> g`:'Done',c:pl>0?'':'good',act:"go('food')"}),
     ({t:'Recovery',v:rec?`${rec.label} · ${rec.score}/10`:'Check in',c:rec?(rec.label==='Good'?'good':rec.label==='Low'?'bad':''):'',act:'openCheckin()'}),
-    ({t:'Notes',v:nn||'None',act:'openNotes()'})])}`;
+    ({t:'Notes',v:nn||'None',act:'openNotes()'}),nm&&({t:nm.done?'Meals':'Next meal',v:nm.done?'All eaten':esc(RECIPES[nm.it.r].n),c:nm.done?'good':'tx',act:nm.done?"go('meals')":`openRecipe(${nm.i},${nm.j})`})])}`;
 };
 
-function openPlus(){sheet(()=>head('Log')+card([['train','Workout set',"closeSheet();startWorkout()"],['food','Food','closeSheet();openFood()'],['scan','Scan food','openScan()'],['scale','Weight','closeSheet();openWeigh()'],['heart','Check-in','closeSheet();openCheckin()'],['stretch','Stretch',"go('stretch')"],['ruler','Measurements','closeSheet();openMeasureLog()']].map(x=>row({lead:ic(x[0]),t:x[1],act:x[2]}))));}
+function openPlus(){sheet(()=>head('Log')+card([['train','Workout set',"closeSheet();startWorkout()"],['food','Food','closeSheet();openFood()'],['scan','Scan food','openScan()'],['pot','Meals',"go('meals')"],['scale','Weight','closeSheet();openWeigh()'],['heart','Check-in','closeSheet();openCheckin()'],['stretch','Stretch',"go('stretch')"],['ruler','Measurements','closeSheet();openMeasureLog()']].map(x=>row({lead:ic(x[0]),t:x[1],act:x[2]}))));}
 
 /* weight */
 function openWeigh(){
@@ -1249,6 +1270,7 @@ PAGES.food=()=>{
   <button class="card hero" onclick="openFood()"><div class="big">${cu(Math.abs(Math.round(left)))}</div><div class="sub">${left>=0?'calories left':'calories over'}</div>${tube(pct(n.calories,p.calories))}</button>
   <button class="pill p w main" onclick="openFood()">Add food</button>
   ${three([['scan','Scan','openScan()'],['edit','Edit',`openFoodDay('${t}')`],['dose','Creatine','toggleCreatine()',`role="switch" aria-checked="${!!n.creatine}"`]])}
+  ${mealsCard()}
   ${goalRings(n,p)}
   ${recents().length?sec('Add again',recents().slice(0,3).map((f,i)=>row({t:esc(f.n||nf(f.calories)+' kcal'),s:f.n?foodTxt(f):`${nf(f.protein)} g protein`,end:ic('plus'),chev:false,act:`addRecent(${i})`}))):''}
   <div class="sec">Last 7 days${(()=>{const l=[7,6,5,4,3,2,1].map(i=>foodFor(addDays(t,-i))).filter(Boolean);return l.length?` · ${l.filter(foodHit).length} of ${l.length} on target`:'';})()}</div><div class="card pad"><div class="week">${[7,6,5,4,3,2,1].map(i=>{const d=addDays(t,-i),f=foodFor(d),h=foodHit(f);return`<button onclick="openFoodDay('${d}')" aria-label="${fmtDate(d)}: ${f?(h?'on target':'under target'):'not logged'}"><i class="${f?(h?'g':'r'):''}">${f?ic(h?'check':'x'):''}</i>${fmtDate(d,{weekday:'narrow'})}</button>`;}).join('')}</div></div>
@@ -1415,6 +1437,722 @@ function openWeightCheck(){sheet(()=>{const tr=weightTrend(),p=app.profile,r=tr.
   return`${head('Weight check')}<div class="big m ${ok?'good':r<0?'bad':''}">${sgn(r,2)}<span class="u">kg</span></div><div class="sub">this week</div>${tiles([({t:'Aim for',v:'+0.1 to +0.5 kg'}),({t:'Calorie target',v:nf(p.calories)}),!ok&&wait?({t:'Next change',v:fmtDate(addDays(app.calAdjustedOn,14))}):''])}
   ${!ok&&!wait?`<button class="pill p w" style="margin-top:18px" onclick="setCals(${to})">Change to ${nf(to)}</button>`:''}`;});}
 function setCals(v){change(`Target is now ${nf(v)}`,()=>{app.profile.calories=v;app.calAdjustedOn=todayISO();});}
+
+/* =========================================================
+   MEALS: pick what you fancy, get a week that hits your goals,
+   then recipes, a shopping list and one-tap logging
+   ========================================================= */
+/* per 100 g as bought (tins drained): k kcal, p protein, c carbs, f fat.
+   u = grams in one, one/many = its name, mug = grams in a mug, pk = usual pack, g = shop section */
+const ING={
+ chicken:{n:'chicken breast',k:106,p:24,c:0,f:1.1,pk:[650,'pack'],g:'meat',raw:1},
+ thigh:{n:'chicken thigh fillets',k:135,p:19.5,c:0,f:6.3,pk:[600,'pack'],g:'meat',raw:1},
+ mince:{n:'5% fat beef mince',k:124,p:20.8,c:0,f:4.5,pk:[500,'pack'],g:'meat',raw:1},
+ turkey:{n:'turkey mince',k:143,p:20,c:0,f:7,pk:[500,'pack'],g:'meat',raw:1},
+ steak:{n:'rump steak',k:125,p:22,c:0,f:4.1,pk:[240,'steak'],g:'meat',raw:1},
+ salmon:{n:'salmon fillet',k:217,p:20.4,c:0,f:15,pk:[250,'pack of 2'],g:'meat',raw:1},
+ whitefish:{n:'frozen white fish fillet',k:76,p:17.5,c:0,f:.7,pk:[1000,'bag'],g:'frozen'},
+ prawns:{n:'cooked frozen prawns',k:70,p:15.5,c:.2,f:.8,pk:[250,'bag'],g:'frozen'},
+ tuna:{n:'tuna in spring water',k:109,p:25,c:0,f:.6,u:110,one:'tin of tuna',many:'tins of tuna',half:1,g:'cup'},
+ eggs:{n:'eggs',k:131,p:12.6,c:.4,f:9,u:57,one:'egg',many:'eggs',pk:[684,'box of 12'],g:'fridge'},
+ tofu:{n:'firm tofu',k:138,p:15,c:1.5,f:8,pk:[280,'block'],g:'fridge'},
+ chickpeas:{n:'tinned chickpeas',k:119,p:7.2,c:16.1,f:2.9,pk:[240,'tin'],g:'cup'},
+ kidney:{n:'tinned kidney beans',k:105,p:7.5,c:14.5,f:.6,pk:[240,'tin'],g:'cup'},
+ baked:{n:'baked beans',k:80,p:4.8,c:13,f:.4,pk:[415,'tin'],g:'cup'},
+ rice:{n:'basmati rice',k:354,p:8.5,c:78,f:.9,mug:250,pk:[1000,'bag'],g:'cup'},
+ pouch:{n:'microwave rice',k:149,p:3.3,c:30.5,f:1.6,u:250,one:'pouch of microwave rice',many:'pouches of microwave rice',half:1,g:'cup'},
+ pasta:{n:'pasta',k:354,p:12,c:72.5,f:1.5,mug:110,pk:[500,'bag'],g:'cup'},
+ noodles:{n:'dried egg noodles',k:345,p:12,c:69,f:1.9,pk:[250,'pack'],g:'cup'},
+ couscous:{n:'couscous',k:356,p:12.5,c:72,f:1.8,mug:230,pk:[500,'bag'],g:'cup'},
+ potato:{n:'potatoes',k:77,p:2,c:17.5,f:.1,pk:[2000,'bag'],g:'veg',each:200},
+ sweetpot:{n:'sweet potatoes',k:87,p:1.6,c:20,f:.1,pk:[1000,'bag'],g:'veg',each:200},
+ wraps:{n:'tortilla wraps',k:300,p:8.2,c:50,f:6.5,u:62,one:'tortilla wrap',many:'tortilla wraps',pk:[496,'pack of 8'],g:'cup'},
+ bread:{n:'wholemeal bread',k:230,p:10,c:40,f:2.5,u:40,one:'slice of bread',many:'slices of bread',pk:[800,'loaf'],g:'cup'},
+ bagels:{n:'bagels',k:255,p:10,c:50,f:1.5,u:85,one:'bagel',many:'bagels',pk:[425,'pack of 5'],g:'cup'},
+ buns:{n:'burger buns',k:264,p:9.5,c:48,f:3.5,u:60,one:'burger bun',many:'burger buns',pk:[240,'pack of 4'],g:'cup'},
+ oats:{n:'oats',k:372,p:11.5,c:60,f:8,mug:110,pk:[1000,'bag'],g:'cup'},
+ milk:{n:'semi-skimmed milk',k:50,p:3.6,c:4.8,f:1.8,ml:1,mug:300,pk:[2272,'big bottle'],g:'fridge'},
+ whey:{n:'protein powder',k:394,p:78,c:7,f:6,u:30,one:'scoop of protein powder',many:'scoops of protein powder',half:1,pk:[1000,'tub'],g:'cup'},
+ yoghurt:{n:'Greek yoghurt',k:95,p:9,c:3.8,f:5,tb:30,pk:[500,'pot'],g:'fridge',s:'The kind with about 9 g protein per 100 g'},
+ cheddar:{n:'cheddar',k:416,p:25.4,c:.1,f:34.9,pk:[400,'block'],g:'fridge',grip:30},
+ soft:{n:'light soft cheese',k:148,p:7.5,c:4.5,f:11,tb:25,pk:[180,'tub'],g:'fridge'},
+ pb:{n:'peanut butter',k:606,p:27,c:13,f:49,tb:16,pk:[340,'jar'],g:'cup'},
+ nuts:{n:'mixed nuts',k:605,p:21,c:7,f:53,grip:30,pk:[200,'bag'],g:'cup'},
+ cakes:{n:'rice cakes',k:385,p:8,c:81,f:2.8,u:9,one:'rice cake',many:'rice cakes',pk:[130,'pack'],g:'cup'},
+ banana:{n:'bananas',k:87,p:1.2,c:20.3,f:.1,u:100,one:'banana',many:'bananas',half:1,g:'veg'},
+ berries:{n:'frozen berries',k:45,p:1,c:8.5,f:.3,grip:80,pk:[1000,'bag'],g:'frozen'},
+ apple:{n:'apples',k:51,p:.4,c:11.6,f:.1,u:130,one:'apple',many:'apples',half:1,g:'veg'},
+ honey:{n:'honey',k:326,p:.4,c:81,f:0,ts:7,pk:[454,'bottle'],g:'cup'},
+ oil:{n:'olive oil',k:899,p:0,c:0,f:99.9,ts:5,pk:[500,'bottle'],g:'cup'},
+ toms:{n:'tinned tomatoes',k:22,p:1.1,c:3.8,f:.2,pk:[400,'tin'],g:'cup'},
+ coconut:{n:'light coconut milk',k:70,p:.8,c:1.5,f:6.7,ml:1,pk:[400,'tin'],g:'cup'},
+ paste:{n:'curry paste',k:175,p:2.5,c:10,f:13.5,tb:15,pk:[180,'jar'],g:'cup'},
+ pesto:{n:'pesto',k:400,p:4,c:6,f:40,tb:15,pk:[190,'jar'],g:'cup'},
+ mayo:{n:'light mayo',k:268,p:.7,c:7,f:26.5,tb:15,pk:[400,'bottle'],g:'cup'},
+ pepper:{n:'peppers',k:27,p:1,c:4.8,f:.3,u:160,one:'pepper',many:'peppers',half:1,g:'veg'},
+ onion:{n:'onions',k:38,p:1.1,c:8,f:.1,u:120,one:'onion',many:'onions',half:1,g:'veg'},
+ broccoli:{n:'broccoli',k:34,p:3.3,c:3.2,f:.6,pk:[350,'head'],g:'veg'},
+ spinach:{n:'spinach',k:25,p:2.8,c:1.6,f:.8,grip:30,pk:[240,'bag'],g:'veg'},
+ tomato:{n:'tomatoes',k:19,p:.7,c:3.1,f:.4,u:80,one:'tomato',many:'tomatoes',half:1,g:'veg'},
+ mushroom:{n:'mushrooms',k:14,p:1.8,c:.4,f:.5,grip:50,pk:[250,'pack'],g:'veg'},
+ carrot:{n:'carrots',k:40,p:.6,c:8,f:.4,u:80,one:'carrot',many:'carrots',half:1,g:'veg'},
+ peas:{n:'frozen peas',k:78,p:5.9,c:10,f:1.2,grip:50,pk:[900,'bag'],g:'frozen'},
+ corn:{n:'tinned sweetcorn',k:78,p:2.7,c:14,f:1.3,pk:[165,'tin'],g:'cup'},
+ beansg:{n:'green beans',k:26,p:1.9,c:3.5,f:.4,grip:60,pk:[220,'pack'],g:'veg'},
+ salad:{n:'salad leaves',k:17,p:1.4,c:1.7,f:.5,grip:30,pk:[120,'bag'],g:'veg'},
+ cucumber:{n:'cucumber',k:14,p:.7,c:1.5,f:.5,pk:[350,'whole'],g:'veg'},
+ sweetchilli:{n:'sweet chilli sauce',k:230,p:.4,c:55,f:.2,tb:15,pk:[300,'bottle'],g:'cup'},
+ ketchup:{n:'ketchup',k:102,p:1.2,c:23,f:.1,tb:15,pk:[460,'bottle'],g:'cup'},
+ salsa:{n:'salsa',k:40,p:1.2,c:6.5,f:.5,tb:15,pk:[300,'jar'],g:'cup'},
+ avocado:{n:'avocados',k:190,p:1.9,c:1.9,f:19.5,u:150,one:'avocado',many:'avocados',half:1,g:'veg'}
+};
+/* a meal out: 100 g here is one whole meal, and the numbers are a guess */
+Object.assign(ING,{out1:{n:'light meal out',k:500,p:30,c:50,f:20,out:1},out2:{n:'normal meal out',k:850,p:40,c:90,f:37,out:1},out3:{n:'big meal out',k:1250,p:55,c:130,f:57,out:1}});
+/* price of one pack (or one item), in pounds: the middle of Tesco, Asda, Aldi, Sainsbury's and Morrisons shelf prices, October to December 2026.
+   Yours can be typed in */
+const PRICE={chicken:4.9,thigh:4.8,mince:5.2,turkey:4,steak:4,salmon:4.4,whitefish:4.8,prawns:3.6,tuna:.7,eggs:2.75,tofu:1.6,chickpeas:.55,kidney:.5,baked:.4,rice:1.79,pouch:.65,pasta:.75,noodles:1.2,couscous:1,potato:1.6,sweetpot:1.4,wraps:1.4,bread:.95,bagels:1.1,buns:1,oats:1.1,milk:1.75,whey:22,yoghurt:2,cheddar:2.75,soft:1.15,pb:1,nuts:2.2,cakes:1,banana:.17,berries:3,apple:.25,honey:1.9,oil:5.5,toms:.5,coconut:1,paste:1.7,pesto:1.3,mayo:1.3,pepper:.75,onion:.2,broccoli:.85,spinach:1.3,tomato:.18,mushroom:1.1,carrot:.08,peas:1.4,corn:.6,beansg:1.2,salad:1,cucumber:.9,avocado:.9,sweetchilli:1.3,ketchup:1.1,salsa:1.3};
+const XPRICE={'soy sauce':1.1,garlic:.9,paprika:1.1,cumin:1.1,'chilli flakes':1.1,'mixed herbs':1,'stock cube':1.1,'lemon juice':.8,cinnamon:1.1};
+const XN={'stock cube':'Stock cubes'};
+/* shops: [price, pack size if different]. Aldi: its own website, 30 December 2026. Asda: asda.com and forkwise.co.uk, 30 December 2026; anything not listed is Aldi plus 15%,
+   the gap Which? found on 83 items in November 2026. Lidl doesn't put its prices online; Which? had it within 1% of Aldi, so it uses Aldi's. est: my estimates */
+const ALDI={chicken:[4.69],thigh:[4.39,600],mince:[5.19],turkey:[2.99],steak:[3.99,232],salmon:[3.49,240],whitefish:[4.29],prawns:[2.79],tuna:[.63],eggs:[2.49],tofu:[.95,200],chickpeas:[.45],kidney:[.39],baked:[.27,410],rice:[1.79],pouch:[.55],pasta:[.69],noodles:[.95],couscous:[.85],potato:[1.99,2500],sweetpot:[1.19],wraps:[.99],bread:[.79],bagels:[.99],buns:[.99],oats:[.85],milk:[1.75],whey:[22],yoghurt:[1.9],cheddar:[2.45],soft:[.89,200],pb:[.95],nuts:[1.75],cakes:[.8],banana:[.16],berries:[1.99,500],apple:[.2],honey:[.99],oil:[5.29,1000],toms:[.43],coconut:[.85],paste:[1.5],pesto:[1.2],mayo:[.89,500],pepper:[.58],onion:[.13],broccoli:[.86,360],spinach:[1.09],tomato:[.17],mushroom:[.99],carrot:[.07],peas:[1.09],corn:[.55],beansg:[1.1],salad:[.95,200],cucumber:[.99],avocado:[.75],sweetchilli:[1.89],ketchup:[.89,550],salsa:[1.1],'soy sauce':[.55],garlic:[.59],paprika:[.69],cumin:[.65],'chilli flakes':[.79],'mixed herbs':[.59],'stock cube':[.6],'lemon juice':[.65],cinnamon:[.65]};
+const ASDA={chicken:[4.57,600],mince:[5.2],turkey:[4.17],salmon:[4.65,240],eggs:[2.4],milk:[1.9],cheddar:[3],tuna:[.59],baked:[.34],toms:[.43],onion:[.13],potato:[1.32],carrot:[.07],tomato:[.17],mushroom:[.84],pepper:[.58],banana:[.18],apple:[.15],peas:[.84],oats:[.85],pouch:[.6],rice:[1.85],oil:[4.5],pasta:[.71]};
+const EST=new Set(['chickpeas','couscous','whey','yoghurt','cakes','apple','coconut','paste','pesto','beansg','avocado','salsa','stock cube','lemon juice','cinnamon']);
+const MID={...PRICE,...XPRICE},PK0=Object.fromEntries(Object.keys(ING).map(id=>[id,ING[id].pk?.[0]]));
+const STORES=[['aldi','Aldi'],['lidl','Lidl'],['asda','Asda'],['other','Other']];
+const isEst=(id,s=M().shop)=>s==='asda'?!ASDA[id]:EST.has(id);
+let SHOPNOW='';
+function useShop(s){if(s===SHOPNOW)return;SHOPNOW=s;for(const id in MID){const a=ALDI[id]||[MID[id]],[p,k]=s==='other'?[MID[id]]:s==='asda'?ASDA[id]||[Math.round(a[0]*115)/100,a[1]]:a;(XPRICE[id]?XPRICE:PRICE)[id]=p;if(PK0[id])ING[id].pk[0]=k||PK0[id];}}
+const tillAt=s=>{const m=M(),o=m.shop;m.shop=s;const c=cost7();m.shop=o;M();return c;};
+/* tubs, jars and bags that last for weeks */
+const LASTS=new Set(['oil','honey','whey','rice','oats','pb','mayo','peas','berries','whitefish','nuts','cakes','couscous','sweetchilli','ketchup','salsa','paste']);
+const priceOf=id=>app.meals?.price?.[id]??PRICE[id];
+const packs=(id,g)=>{const x=ING[id];return x.pk?Math.max(1,Math.ceil(g/x.pk[0]-.06)):x.u?Math.ceil(g/x.u-.01):1;};
+const packCost=(id,g)=>packs(id,g)*priceOf(id);
+const stock=id=>app.meals?.stock?.[id]||0;
+const have=id=>!!app.meals?.have?.[id];
+const costOf=(id,g0)=>{const g=have(id)?0:g0-stock(id);return g<1?0:packCost(id,g);};   // whole packs, like at the till
+const gramCost=(id,g)=>ING[id].out?0:g/(ING[id].pk?.[0]||ING[id].u)*priceOf(id);
+/* one portion: a tin, a pepper or an onion you open is a whole one, plus a few pence of spices */
+const biteCost=(id,g)=>{const x=ING[id];if(x.out)return 0;if(x.pk?.[1]==='tin')return Math.ceil(g/x.pk[0]-.06)*priceOf(id);return x.u&&!x.pk?Math.ceil(g/x.u-.01)*priceOf(id):gramCost(id,g);};
+const plateCost=(a,r,n=1)=>Object.keys(a).reduce((z,id)=>z+biteCost(id,a[id]*n),0)/n+r.x.length*.06;
+const allNew=(a,r,n=1)=>Object.keys(a).reduce((z,id)=>z+packCost(id,a[id]*n),0)+r.x.reduce((z,x)=>z+(XPRICE[x]||1),0);
+const extrasCost=xs=>[...xs].reduce((z,x)=>z+(have('@'+x)?0:XPRICE[x]||1),0);
+const planX=ds=>new Set(ds.flatMap(d=>d.items.flatMap(it=>it.left?[]:RECIPES[it.r].x)));
+const tillFor=ds=>basket(planGrams(ds))+extrasCost(planX(ds));
+const basket=o=>Object.keys(o).reduce((a,id)=>a+costOf(id,o[id]),0);
+const planGrams=ds=>{const o={};ds.forEach(d=>d.items.forEach(it=>{for(const id in it.a)if(!ING[id].out)o[id]=(o[id]||0)+it.a[id];}));return o;};
+const gbp=v=>'£'+(v<10?v.toFixed(2):Math.round(v));
+const SHOP=[['meat','Meat and fish'],['veg','Fruit and veg'],['fridge','Fridge'],['frozen','Frozen'],['cup','Cupboard']];
+
+/* dishes with a photo in food/, credits in LICENSES.txt */
+const FOODPIC={'applepb':1,'bagelm':1,'beanjacket':1,'beantoast':1,'bigshake':1,'bolognese':1,'bshake':1,'burger':1,'burrito':1,'cakescheese':1,'cakespb':1,'cheesetoast':1,'chickwrap':1,'chillirice':1,'cottage':1,'couscous':1,'creamy':1,'curry':1,'eggbagel':1,'eggnoodles':1,'eggrice':1,'eggsnack':1,'eggwrap':1,'fajita':1,'fishnoodles':1,'frenchtoast':1,'friedrice':1,'fruitcakes':1,'hash':1,'hotsand':1,'jacketchilli':1,'milkglass':1,'nutsfruit':1,'oatpot':1,'omelette':1,'overnight':1,'pancakes':1,'pastabake':1,'pbbagel':1,'pbtoast':1,'peanut':1,'pesto':1,'plaintoast':1,'porridge':1,'quesadilla':1,'scrambled':1,'shake':1,'shakshuka':1,'smoky':1,'soyhoney':1,'soyhoney-salmon':1,'steakwedges':1,'stirfry':1,'sweetjacket':1,'tomatopasta':1,'tray':1,'tray-salmon':1,'tunabagel':1,'tunajacket':1,'tunapasta':1,'tunasand':1,'tunatoast':1,'wrap':1,'yogbowl':1,'yogfruit':1,'yogoats':1};
+/* what you can choose at the start of the week */
+const PICK={
+ p:[['chicken','Chicken'],['mince','Beef mince'],['steak','Steak'],['turkey','Turkey mince'],['salmon','Salmon'],['whitefish','White fish'],['prawns','Prawns'],['tuna','Tuna'],['eggs','Eggs'],['beans','Beans'],['tofu','Tofu']],
+ c:[['rice','Rice'],['pasta','Pasta'],['potato','Potatoes'],['sweetpot','Sweet potato'],['noodles','Noodles'],['wraps','Wraps'],['bread','Bread'],['bagels','Bagels'],['couscous','Couscous']],
+ v:[['broccoli','Broccoli'],['pepper','Peppers'],['onion','Onions'],['spinach','Spinach'],['tomato','Tomatoes'],['mushroom','Mushrooms'],['carrot','Carrots'],['peas','Peas'],['corn','Sweetcorn'],['beansg','Green beans'],['salad','Salad'],['cucumber','Cucumber'],['avocado','Avocado']],
+ b:[['oats','Oats'],['yoghurt','Yoghurt'],['milk','Milk'],['whey','Protein powder'],['banana','Bananas'],['berries','Berries'],['apple','Apples'],['pb','Peanut butter'],['nuts','Nuts'],['cheddar','Cheese'],['cakes','Rice cakes']]
+};
+const KIT=[['pan','Big pan'],['small','Small frying pan'],['oven','Oven'],['micro','Microwave'],['blender','Blender'],['kettle','Kettle']];
+/* things some people can't eat, and what they rule out */
+const AVOID=[['Milk',['milk','whey','yoghurt','cheddar','soft','pesto']],['Eggs',['eggs','noodles','mayo']],['Fish',['salmon','whitefish','tuna']],['Shellfish',['prawns']],['Nuts',['pb','nuts','pesto']],['Gluten',['pasta','noodles','wraps','bread','bagels','buns','couscous','oats','@soy sauce','@stock cube']],['Soya',['tofu','@soy sauce','bread','buns','bagels']]];
+const PICKOF={thigh:'chicken',chickpeas:'beans',kidney:'beans',baked:'beans',pouch:'rice',buns:'bread'};
+const pickOf=id=>PICKOF[id]||id;
+
+/* usual, smallest, biggest and step for one portion, in grams */
+const AMT={chicken:[170,120,260,10],thigh:[190,130,280,10],mince:[165,125,250,25],turkey:[165,125,250,25],steak:[170,110,225,5],salmon:[120,120,240,120],whitefish:[200,130,260,130],prawns:[165,125,250,25],tuna:[110,110,220,110],eggs:[171,114,228,57],tofu:[190,140,280,70],chickpeas:[180,120,240,60],kidney:[120,60,240,60],baked:[205,205,415,210],
+ rice:[80,50,140,5],pouch:[250,125,375,125],pasta:[95,50,160,5],noodles:[80,50,130,10],couscous:[80,50,140,10],potato:[350,200,500,50],sweetpot:[350,200,500,50],wraps:[124,124,248,62],bread:[80,40,160,40],bagels:[85,85,170,85],buns:[60,60,120,60],
+ oats:[65,40,120,5],milk:[250,150,450,50],whey:[30,30,60,30],yoghurt:[180,120,330,30],cheddar:[25,10,60,5],soft:[45,25,75,5],pb:[16,16,48,16],nuts:[30,15,60,5],cakes:[27,18,54,9],banana:[100,50,200,50],apple:[130,130,260,130],honey:[14,7,28,7],oil:[10,5,20,5]};
+const FIXED={toms:200,coconut:200,paste:30,pesto:30,mayo:20,sweetchilli:15,ketchup:15,salsa:45};
+const PNAME={chicken:'Chicken',thigh:'Chicken',mince:'Beef',turkey:'Turkey',steak:'Steak',salmon:'Salmon',whitefish:'White fish',prawns:'Prawn',tuna:'Tuna',eggs:'Egg',tofu:'Tofu',chickpeas:'Chickpea',kidney:'Bean',baked:'Bean'};
+/* how to fry each one: [prep, cook, seconds] */
+const FRY={
+ chicken:['Cut {p} into bite-size pieces.','Fry in {oil} on a medium-high heat. Leave them alone for 2 minutes so they brown, then turn until there’s no pink left inside.',480],
+ steak:['Slice {p} into thin strips, across the lines in the meat.','Get the pan very hot and fry in {oil} until browned.',150],
+ mince:['Heat {oil} in the pan until it’s really hot and add {p}.','Leave it for 2 minutes to get some colour, then break it up and fry until it’s all brown.',420],
+ turkey:['Heat {oil} in the pan until it’s hot and add {p}.','Leave it for 2 minutes to get some colour, then break it up and fry until there’s no pink left.',480],
+ tofu:['Press {p} with kitchen roll to dry it and cut it into cubes.','Fry in {oil} on a medium-high heat, turning, until golden and crisp.',480],
+ prawns:['Defrost {p} in a bowl of cold water for 5 minutes, then pat dry.','Fry in {oil} on a high heat until pink and hot all the way through. Any longer and they go rubbery.',150],
+ salmon:['Pat {p} dry.','Fry in {oil}, skin side down, on a medium heat. Flip for the last 3 minutes. It’s done when it flakes easily.',600],
+ whitefish:['Take {p} straight from the freezer.','Fry in {oil} on a medium heat, turning once. It’s done when it’s white all the way through and flakes.',780],
+ chickpeas:['Drain and rinse {p}, then pat dry.','Fry in {oil} on a medium-high heat until they start to crisp.',300],
+ kidney:['Drain and rinse {p}.','Fry in {oil} on a medium heat, squashing a few with a fork.',180],
+ tuna:['Heat {oil} in the pan.','',0]
+};
+const P0={mince:'beef',thigh:'chicken',kidney:'beans',baked:'beans',whitefish:'fish',eggs:'eggs'};
+/* sl: b breakfast, l lunch, d dinner, s snack. ps: one version per main. keep: fine as tomorrow's lunch.
+   i: ingredients. v: [choices, grams, cut] uses what you picked. x: from the cupboard. m: steps, [words, seconds] adds a timer.
+   In steps {id} = amount and name, {v1} {v2} = your veg and how to cut it, {g} = garlic, {1tsp paprika} grows with the portions,
+   {w2.2} = water per gram of rice, less the wet stuff. [ ... ] is left out if that thing isn't in it. @fry|with = cook the main, seasoned */
+const CUT={
+ f:{broccoli:'cut into small florets',pepper:'cut into strips',onion:'sliced',tomato:'chopped',mushroom:'sliced',carrot:'cut into thin sticks',corn:'drained',beansg:'ends off, cut in half'},
+ s:{broccoli:'chopped small',pepper:'diced',onion:'finely chopped',tomato:'chopped',mushroom:'chopped small',carrot:'grated',corn:'drained',beansg:'ends off, chopped'},
+ c:{broccoli:'cut into florets',pepper:'cut into big pieces',onion:'cut into wedges',carrot:'cut into thin batons',beansg:'ends off'},
+ r:{pepper:'diced',onion:'finely chopped',tomato:'diced',carrot:'grated',corn:'drained',cucumber:'diced',avocado:'diced'},
+ l:{pepper:'sliced thin',onion:'cut into thin rings',tomato:'sliced',carrot:'grated',corn:'drained',cucumber:'sliced thin',avocado:'sliced'},
+ b:{banana:'sliced',apple:'chopped into small chunks'}
+};
+const JACKET=['Scrub {potato}, dry them and prick all over with a fork. Rub with a little salt.',0],JMIC=['Microwave them on high, turning over halfway. They’re done when a knife slides straight in.',600];
+const EASY={cakes:1,bread:1,bagels:1};
+const BOOK=[
+ {k:'stirfry',n:'{P} noodle stir-fry',sl:'d',t:15,kit:['pan','kettle'],ps:['chicken','steak','prawns','tofu'],c:'noodles',i:['noodles','oil',['honey',14,7,21,7]],v:[[['pepper','broccoli','beansg'],90,'f'],[['onion','carrot','mushroom'],60,'f']],x:['soy sauce','garlic','chilli flakes','lemon juice'],keep:1,
+  m:['Mix the sauce in a mug: {2tbsp soy sauce}, {honey}, {1tsp lemon juice}, {g} and a pinch of chilli flakes.',['Put {noodles} in a big bowl and cover with boiling water. Stir once to separate them. Drain when soft.',360],'@fry|salt and pepper','Tip the {p0} onto a plate, but keep the pan hot.',['Stir-fry {v} until they start to brown but still have some bite.',240],['Put the {p0} back in with the noodles and the sauce. Toss it all until sticky and coated.',90]]},
+ {k:'peanut',n:'{P} satay noodles',sl:'d',t:15,kit:['pan','kettle'],ps:['chicken','tofu','prawns'],c:'noodles',i:['noodles','pb','oil',['honey',7,7,14,7]],v:[[['pepper','broccoli','beansg','carrot'],90,'f'],[['onion','spinach'],50,'f']],x:['soy sauce','garlic','chilli flakes','lemon juice'],keep:1,
+  m:[['Put {noodles} in a big bowl and cover with boiling water. Stir once. Drain when soft, but save a mug of the water.',360],'Make the satay sauce in a mug: {pb}, {1.5tbsp soy sauce}, {honey}, {1tsp lemon juice}, a pinch of chilli flakes and a good splash of the hot noodle water. Stir until smooth.','@fry|salt and pepper',['Add {vg}. Fry until the veg has softened a bit.',240],['Turn the heat down. Add the noodles and the sauce and toss for a minute. Add more noodle water if it’s claggy.',60]]},
+ {k:'curry',n:'One-pan {p} curry rice',sl:'d',t:35,kit:['pan'],ps:['chicken','tofu','chickpeas','turkey'],c:'rice',i:['rice','oil','coconut','paste'],v:[[['onion','pepper'],60,'s'],[['spinach','peas','beansg','pepper','broccoli'],70,'s']],x:['stock cube','garlic','lemon juice'],keep:1,
+  m:['@fry|salt',['Add {vg}. Fry until soft.',180],['Stir in {paste} and fry it until it smells strong.',60],'Rinse {rice} in a sieve or bowl. Tip it in with {coconut}, {w2.2} and {cube}. Stir once and bring to a simmer.',['Turn it right down, put a lid or foil on and leave it alone.',720],['Turn off the heat.[ Put {v2} on top.] Put the lid back on and let it steam.',300],'Fork it through and squeeze over {1tsp lemon juice}.']},
+ {k:'smoky',n:'Smoky {p} tomato rice',sl:'d',t:35,kit:['pan'],ps:['chicken','turkey','kidney'],c:'rice',i:['rice','oil','toms',['yoghurt',30,30,60,30]],v:[[['pepper','onion'],80,'s'],[['peas','corn','spinach'],60,'s']],x:['paprika','garlic','stock cube','mixed herbs','lemon juice'],keep:1,
+  m:['@fry|{1tsp paprika} and salt',['Add {v1}. Fry until soft.',240],['Add {g}, {1tsp paprika} and {0.5tsp mixed herbs}. Stir for a minute.',60],'Rinse {rice} and tip it in with {toms}, {w2.2} and {cube}. Stir once and bring to a simmer.',['Turn it right down, put a lid or foil on and leave it alone.',780],['Turn off the heat.[ Put {v2} on top.] Put the lid back on and let it steam.',300],'Fork it through. Mix {yoghurt} with {1tsp lemon juice} and spoon it over.']},
+ {k:'burrito',n:'{P} burrito bowl',sl:'d',t:35,kit:['pan'],ps:['mince','turkey','chicken'],c:'rice',big:1,i:['rice','kidney','cheddar','oil','salsa'],v:[[['pepper','onion'],80,'s'],[['corn','avocado','salad'],50,'r']],x:['paprika','cumin','chilli flakes','garlic','stock cube','lemon juice'],keep:1,
+  m:['@fry|{1tsp paprika}, {1tsp cumin}, a pinch of chilli flakes and salt',['Add {vg}. Fry until soft.',180],'Rinse {rice} and tip it in with {kidney} (drained), {w2.2} and {cube}. Bring to a simmer.',['Turn it right down, put a lid or foil on and leave it alone.',780],['Take it off the heat, lid still on, to finish steaming.',300],'Squeeze over {1tsp lemon juice} and fork it through.','Top with {salsa}, grated {cheddar}[ and {v2}].']},
+ {k:'chillirice',n:'{P} chilli and rice',sl:'d',t:35,kit:['pan','micro'],ps:['mince','turkey'],c:'rice',big:1,i:['pouch','kidney','toms','oil','cheddar',['yoghurt',30,30,60,30]],v:[[['onion'],60,'s'],[['pepper','carrot','mushroom'],80,'s']],x:['paprika','cumin','chilli flakes','garlic','stock cube'],keep:1,
+  m:['@fry|salt',['Add {vg}. Fry until soft.',300],['Stir in {1tsp cumin}, {1tsp paprika} and a pinch of chilli flakes.',60],'Add {toms}, {kidney} (drained), {cube} and half a tin of water.',['Simmer with no lid, stirring now and then, until it’s thick and dark.',1080],['Microwave {pouch} until steaming hot.',120],'Spoon the chilli over the rice. Top with grated {cheddar} and {yoghurt}.']},
+ {k:'friedrice',n:'{P} fried rice',sl:'ld',t:12,kit:['pan'],ps:['chicken','prawns','tofu'],c:'rice',i:['pouch',['eggs',57,57,114,57],'oil','sweetchilli'],v:[[['peas','corn'],60,'s'],[['pepper','onion','carrot'],50,'s']],x:['soy sauce','garlic'],
+  m:['@fry|salt and pepper',['Turn the heat up. Add {vg}.',120],['Squeeze {pouch} to break it up, tip it in and press it into the pan. Leave it a minute at a time so it crisps, until steaming hot.',180],'Push it all to one side. Crack {eggs} into the gap, scramble, then mix through.','Stir in {1.5tbsp soy sauce} and drizzle with {sweetchilli}.']},
+ {k:'eggrice',n:'Egg fried rice',sl:'ld',t:10,kit:['pan'],p:'eggs',c:'rice',i:['eggs','pouch','oil','sweetchilli'],v:[[['peas','corn'],70,'s'],[['pepper','onion','carrot','mushroom'],50,'s']],x:['soy sauce','garlic'],
+  m:[['Fry {vg} in {oil} on a high heat.',150],['Squeeze {pouch} to break it up, tip it in and press it into the pan so it crisps. Keep going until steaming hot.',180],['Push it to one side. Beat {eggs}, pour into the gap and scramble, then mix through.',60],'Stir in {1.5tbsp soy sauce} and drizzle with {sweetchilli}.']},
+ {k:'soyhoney',n:'Sticky honey soy {p} and rice',sl:'d',t:15,kit:['pan','micro'],ps:['salmon','chicken','steak','tofu','whitefish'],c:'rice',i:['pouch',['honey',14,7,21,7],'oil'],v:[[['broccoli','beansg','pepper','carrot','peas'],100,'f']],x:['soy sauce','garlic','lemon juice','chilli flakes'],
+  m:['Mix {honey}, {2tbsp soy sauce}, {1tsp lemon juice}, {g} and a pinch of chilli flakes in a mug.',['Put {v1} in a bowl with a splash of water. Cover with a plate and microwave until just tender. Drain.',180],'@fry|pepper',['Pour in the sauce and let it bubble until thick and sticky. Turn everything to coat it.',60],['Microwave {pouch} until steaming hot.',120],'Put the rice in a bowl, then the veg and the {p0}, and scrape all the sauce over.']},
+ {k:'bolognese',n:'{P} bolognese',sl:'d',t:35,kit:['pan'],ps:['mince','turkey'],c:'pasta',big:1,i:['pasta','cheddar','oil','toms','ketchup'],v:[[['onion'],60,'s'],[['carrot','mushroom','pepper'],70,'s']],x:['garlic','mixed herbs','stock cube'],keep:1,
+  m:['@fry|salt and pepper',['Add {vg}. Fry until soft.',300],'Stir in {toms}, {ketchup}, {1tsp mixed herbs}, {cube} and {w3.6}. Bring to a boil.',['Add {pasta}, broken up if it’s spaghetti. Simmer and stir often, until the pasta is soft and the sauce clings to it. Add a splash of water if it dries out.',780],'Taste it for salt, then top with grated {cheddar}.']},
+ {k:'creamy',n:'Creamy garlic {p} pasta',sl:'d',t:30,kit:['pan'],ps:['chicken','prawns','salmon'],c:'pasta',i:['pasta','soft','oil','cheddar'],v:[[['spinach','broccoli','peas'],70,'s'],[['mushroom','onion'],60,'f']],x:['garlic','mixed herbs','lemon juice'],keep:1,
+  m:[['Boil {pasta} in the big pan with plenty of water and a tsp of salt. Save a mug of the water, then drain.',660],'@fry|{0.5tsp mixed herbs}, salt and pepper',['Add {v2} and fry until golden.',240],['Add {vg}.',120],'Turn the heat down low. Stir in {soft} and half the mug of pasta water until you’ve got a smooth sauce.','Mix in the pasta, grated {cheddar}, {1tsp lemon juice} and plenty of pepper. Loosen with more pasta water.']},
+ {k:'pesto',n:'{P} pesto pasta',sl:'d',t:25,kit:['pan'],ps:['chicken','prawns','salmon'],c:'pasta',i:['pasta','pesto',['oil',5,5,15,5]],v:[[['tomato','broccoli','peas','spinach'],80,'f'],[['spinach','mushroom'],40,'f']],x:['garlic','lemon juice'],keep:1,
+  m:[['Boil {pasta} in the big pan with plenty of water and a tsp of salt. Save half a mug of the water, then drain.',660],'@fry|salt and pepper',['Add {vg}. Cook until softened.',180],'Take it off the heat. Stir in {pesto}, the pasta, {1tsp lemon juice} and enough pasta water to make it glossy.']},
+ {k:'tunapasta',n:'Tuna and sweetcorn pesto pasta',sl:'ld',t:15,kit:['pan'],p:'tuna',c:'pasta',i:['tuna','pasta','pesto',['mayo',15,15,30,15]],v:[[['corn','peas'],80,'r'],[['tomato','cucumber','pepper'],60,'r']],x:['lemon juice'],keep:1,
+  m:[['Boil {pasta} in the big pan with plenty of water and a tsp of salt.',600],['[Add {v1} for the last minute. ]Drain and rinse under the cold tap for a second.',60],'Mix in {pesto}, {mayo}, {1tsp lemon juice} and pepper.','Fold in {tuna} (drained)[ and {v2}]. It’s good cold too, so it works as a packed lunch.']},
+ {k:'tomatopasta',n:'{P} tomato pasta',sl:'d',t:25,kit:['pan'],ps:['tuna','kidney','prawns'],c:'pasta',i:['pasta','cheddar','toms',['oil',5,5,15,5]],v:[[['onion','pepper'],70,'s'],[['spinach','peas','mushroom'],50,'s']],x:['garlic','mixed herbs','stock cube','chilli flakes'],keep:1,
+  m:[['Fry {v1} in {oil} until soft and starting to brown.',300],['Add {g}, {1tsp mixed herbs} and a pinch of chilli flakes.',60],'Add {toms}, {pasta}, {w3.6} and {cube}. Bring to a boil.',['Simmer and stir often, until the pasta is soft and the sauce is thick.',780],['Stir in {p}, drained if it’s from a tin[, and {v2}]. Cook until hot all the way through.',180],'Top with grated {cheddar} and lots of pepper.']},
+ {k:'pastabake',n:'Cheesy {p} pasta bake',sl:'d',t:45,kit:['oven','pan'],ps:['tuna','chicken'],c:'pasta',big:1,i:['pasta','toms','soft',['cheddar',40,20,60,5],['oil',5,5,15,5]],v:[[['onion','pepper'],60,'s'],[['corn','spinach','broccoli','mushroom'],60,'s']],x:['garlic','mixed herbs'],keep:1,
+  m:['Heat the oven to 200°C, or 180°C fan.',['Boil {pasta} in the big pan with a tsp of salt, 2 minutes less than the packet says. Drain.',540],'@fry1|salt and pepper',['[Fry {v1} in the same pan until soft. ]Add {g} and {1tsp mixed herbs}.',240],['Stir in {toms} and {soft} and simmer until thick.',300],'Mix in the pasta, {pm}[ and {v2}]. Tip it into an oven dish or a deep tray.',['Cover with grated {cheddar} and bake until golden and bubbling.',1200]]},
+ {k:'fajita',n:'{P} fajitas',sl:'ld',t:15,kit:['pan'],ps:['chicken','steak','turkey','mince','prawns','tofu','kidney'],c:'wraps',i:['wraps','cheddar','oil','salsa',['yoghurt',30,30,60,30]],v:[[['pepper'],90,'f'],[['onion','mushroom'],60,'f']],x:['paprika','cumin','garlic','lemon juice','chilli flakes'],
+  m:['@fry|{1tsp paprika}, {1tsp cumin}, a pinch of chilli flakes and salt',['Turn the heat up high. Add {vg}. Let them catch and char at the edges.',240],'Squeeze over {2tsp lemon juice} and scrape up the bits on the bottom.',['Warm {wraps} in a dry pan or the microwave.',30],'Fill them, then top with {salsa}, {yoghurt} and grated {cheddar}. Roll up.']},
+ {k:'burger',n:'{P} burgers and wedges',sl:'d',t:45,kit:['oven','pan'],ps:['mince','turkey'],c:'potato',big:1,i:['potato','buns','cheddar','oil','ketchup'],v:[[['salad','onion','tomato'],40,'l'],[['tomato','cucumber'],40,'l']],x:['paprika','garlic'],
+  m:['Heat the oven to 220°C, or 200°C fan. Line the oven tray with foil.',['Cut {potato} into wedges, skin on. Toss with half of {oil}, {1tsp paprika} and salt. Spread out and roast, turning once.',2100],'Mix {p} with {g}, salt and lots of pepper. Shape into flat burgers, a bit wider than the buns.',['Heat the rest of the oil in the big pan. Fry the burgers on a medium-high heat, flipping halfway, until there’s no pink inside.',600],['Put {cheddar}, sliced, on top and cover the pan until it melts.',60],'Toast the cut sides of {buns} in the pan.','Build them with {ketchup}[, {v}]. Wedges on the side.']},
+ {k:'steakwedges',n:'Garlic steak and wedges',sl:'d',t:45,kit:['oven','pan'],p:'steak',c:'potato',big:1,i:['steak','potato','oil'],v:[[['broccoli','beansg','peas'],100,'f'],[['mushroom','onion','tomato'],70,'f']],x:['paprika','garlic','mixed herbs'],
+  m:['Heat the oven to 220°C, or 200°C fan. Line the oven tray with foil. Take the steak out of the fridge.',['Cut {potato} into wedges, skin on. Toss with half of {oil}, {1tsp paprika} and salt. Roast, turning once.',2100],'Pat {steak} dry. Rub with the rest of the oil, salt and pepper.',['Get the big pan smoking hot. Fry the steak for 2 to 3 minutes a side.',300],'Put the steak on a plate to rest while you do the veg.',['Fry [{v2} with ]{g} and a pinch of mixed herbs in the steak pan.',180],['Add {v1} and a splash of water, and cover to steam.',180],'Slice the steak and pour any juices from the plate over it.']},
+ {k:'tray',n:'{P} and potato tray bake',sl:'d',t:50,kit:['oven'],ps:['thigh','salmon','whitefish'],c:'potato',i:['potato',['oil',15,10,20,5],['yoghurt',60,30,60,30]],v:[[['pepper','carrot','broccoli'],90,'c'],[['onion','beansg'],70,'c']],x:['paprika','garlic','mixed herbs','lemon juice'],keep:1,
+  m:['Heat the oven to 220°C, or 200°C fan. Line the oven tray with foil.',['Cut {potato} into small chunks, skin on. Toss on the tray with {oil}, {1tsp paprika}, {1tsp mixed herbs} and salt. Roast.',900],'@tray','Mix {yoghurt} with {1tsp lemon juice} and a pinch of salt. Spoon it over at the end.']},
+ {k:'cottage',n:'{P} cottage pie',sl:'d',t:50,kit:['oven','pan','micro'],ps:['mince','turkey'],c:'potato',big:1,i:['potato','cheddar','oil','ketchup',['milk',50,50,50,0]],v:[[['onion','carrot'],60,'s'],[['peas','carrot','mushroom'],70,'s']],x:['stock cube','mixed herbs','garlic'],keep:1,
+  m:['Heat the oven to 220°C, or 200°C fan.',['Peel {potato} and cut into small chunks. Microwave in a big bowl with a splash of water, covered with a plate, until really soft.',600],'@fry|salt and pepper',['Add {vg}. Fry until soft.',240],['Add {ketchup}, {1tsp mixed herbs}, {cube} and a mug of water. Simmer until thick like gravy.',480],'Stir in {v2}. Tip it into an oven dish or a deep tray.','Drain the potatoes and mash with {milk}, salt and half of {cheddar}, grated. Spread on top and rough it up with a fork.',['Scatter over the rest of the cheese and bake until golden.',1200]]},
+ {k:'jacketchilli',n:'{P} chilli jacket potato',sl:'d',t:30,kit:['pan','micro'],ps:['mince','turkey','kidney'],c:'potato',i:['potato','cheddar','toms',['oil',5,5,15,5],['yoghurt',30,30,60,30]],v:[[['onion','pepper'],60,'s'],[['pepper','corn','mushroom'],70,'s']],x:['paprika','cumin','chilli flakes','garlic','stock cube'],keep:1,
+  m:[JACKET[0],'@fry|salt',['Add {vg}. Fry until soft.',240],'Stir in {1tsp paprika}, {1tsp cumin} and a pinch of chilli flakes. Add {toms} and {cube}.',['Simmer with no lid until thick.',720],JMIC,'Cut a cross in the potatoes, squeeze them open and fluff up the middle. Pile on the chilli, grated {cheddar} and {yoghurt}.']},
+ {k:'hash',n:'Crispy {p} potato hash',sl:'d',t:30,kit:['pan','micro'],ps:['turkey','mince','chicken','eggs'],c:'potato',i:['potato',['oil',15,10,20,5],'ketchup'],v:[[['onion','pepper'],70,'f'],[['pepper','spinach','mushroom'],60,'f']],x:['paprika','garlic','mixed herbs'],keep:1,
+  m:[['Cut {potato} into small cubes, skin on. Microwave in a bowl with a splash of water, covered with a plate, until nearly soft. Drain well.',360],'@fry|{1tsp paprika}, {0.5tsp mixed herbs} and salt',['Add the potatoes and press them down. Leave for a few minutes at a time so they get a crust, then turn.',480],['Add {vg}. Fry until soft.',300],'@egg','Serve with {ketchup} on top.']},
+ {k:'tunajacket',n:'Tuna mayo jacket potato',sl:'ld',t:15,kit:['micro'],p:'tuna',c:'potato',i:['tuna','potato','mayo','cheddar'],v:[[['corn','cucumber','onion'],50,'r'],[['salad','spinach'],30,'r']],x:['lemon juice'],
+  m:[JACKET[0],JMIC,'Mix {tuna} (drained) with {mayo}[, {v1}], {1tsp lemon juice} and plenty of pepper.','Cut a cross in the potatoes and squeeze them open. Put half the grated {cheddar} in first so it melts, then the tuna, then the rest.','Serve on {v2}, dressed with a little lemon juice and salt.']},
+ {k:'beanjacket',n:'Cheesy bean jacket potato',sl:'ld',t:15,kit:['micro'],p:'baked',c:'potato',i:['baked','potato',['cheddar',40,20,60,5]],v:[],x:['paprika'],
+  m:[JACKET[0],JMIC,['Heat {baked} in a covered bowl with {0.5tsp paprika}, stirring halfway.',120],'Cut a cross in the potatoes and squeeze them open. Grate over half of {cheddar}, pour on the beans and finish with the rest.']},
+ {k:'sweetjacket',n:'Loaded {p} sweet potato',sl:'ld',t:20,kit:['pan','micro'],ps:['chicken','mince','turkey','kidney','chickpeas','prawns'],c:'sweetpot',i:['sweetpot','cheddar',['oil',5,5,15,5],'salsa',['yoghurt',30,30,60,30]],v:[[['pepper','onion','corn','spinach'],80,'s']],x:['paprika','cumin','garlic'],keep:1,
+  m:['Scrub {sweetpot} and prick all over with a fork.',['Microwave on high, turning over halfway, until a knife slides straight in.',480],'@fry|{1tsp paprika}, {1tsp cumin} and salt',['Add {vg}. Fry until soft.',180],'Stir in {salsa} and heat through.','Split the sweet potatoes, pile it on and top with grated {cheddar} and {yoghurt}.']},
+ {k:'couscous',n:'Lemon {p} couscous',sl:'ld',t:15,kit:['pan','kettle'],ps:['chicken','prawns','salmon','tofu','chickpeas','steak','whitefish'],c:'couscous',light:1,i:['couscous','oil',['yoghurt',60,30,60,30]],v:[[['cucumber','pepper','tomato'],80,'r'],[['tomato','carrot','spinach'],60,'r']],x:['stock cube','cumin','paprika','lemon juice','garlic'],keep:1,
+  m:[['Put {couscous} in a bowl with a crumbled stock cube. Pour over {w1.3}, boiling, and cover with a plate.',300],'@fry|{1tsp cumin}, {0.5tsp paprika} and salt','Fluff up the couscous with a fork. Stir in {1tbsp lemon juice}[, {v}].','Mix {yoghurt} with a little chopped garlic and salt. Put the {p0} on the couscous and spoon it over.']},
+ {k:'omelette',n:'Loaded cheese omelette and toast',sl:'ld',t:12,kit:['small'],p:'eggs',c:'bread',light:1,i:[['eggs',171,171,228,57],'cheddar','bread','oil'],v:[[['mushroom','pepper','onion'],60,'s'],[['spinach','tomato'],40,'s']],x:['mixed herbs'],
+  m:[['Fry {v1} in {oil} in the small pan until golden.',180],['Add {v2} for a minute.',60],['Beat {eggs} with salt, pepper and a pinch of mixed herbs. Pour in. Pull the edges in as they set so the runny egg fills the gaps.',120],'While the top is still slightly wet, scatter over grated {cheddar} and fold it in half. Give it 30 more seconds.','Toast {bread} under the grill or in a dry pan and serve together.']},
+ {k:'shakshuka',n:'Eggs in spicy tomato sauce',sl:'d',t:25,kit:['pan'],p:'eggs',c:'bread',i:['eggs','toms','bread','cheddar','oil'],v:[[['onion'],60,'s'],[['pepper','spinach','mushroom'],80,'s']],x:['paprika','cumin','garlic','chilli flakes'],
+  m:[['Fry {v} in {oil} until soft.',360],['Add {g}, {1tsp paprika}, {1tsp cumin} and a pinch of chilli flakes.',60],['Add {toms} and a pinch of salt. Simmer until thick enough to hold a dip.',480],['Make dips with a spoon and crack in {eggs}. Put a lid on until the whites are set but the yolks are still soft.',360],'Grate over {cheddar}. Toast {bread} in a dry pan and use it to scoop.']},
+ {k:'eggnoodles',n:'Chilli egg noodles',sl:'ld',t:12,kit:['pan','kettle'],p:'eggs',c:'noodles',i:['eggs','noodles','oil','sweetchilli'],v:[[['pepper','carrot','broccoli','beansg'],80,'f'],[['onion','mushroom','spinach'],50,'f']],x:['soy sauce','garlic','chilli flakes'],
+  m:[['Put {noodles} in a big bowl and cover with boiling water. Drain when soft.',360],['Fry {vg} in {oil} on a high heat.',240],['Push it to one side. Beat {eggs}, pour into the gap and scramble until just set.',60],['Add the noodles, {2tbsp soy sauce}, {sweetchilli} and a pinch of chilli flakes. Toss until hot.',60]]},
+ {k:'fishnoodles',n:'{P} chilli noodle bowl',sl:'d',t:20,kit:['pan','kettle'],ps:['salmon','whitefish'],c:'noodles',light:1,i:['noodles','oil','sweetchilli'],v:[[['broccoli','beansg','pepper'],90,'f'],[['carrot','spinach','mushroom'],50,'f']],x:['soy sauce','garlic','lemon juice'],
+  m:[['Put {noodles} in a big bowl and cover with boiling water. Drain when soft.',360],'@fry|salt and pepper','Move the fish to a plate.',['Fry {vg} in the same pan.',240],['Add the noodles, {2tbsp soy sauce} and {1tsp lemon juice}. Toss.',60],'Flake the fish on top and drizzle with {sweetchilli}.']},
+ {k:'wrap',n:'Crunchy {p} wrap',sl:'l',t:12,kit:['small'],ps:['chicken','steak','tofu','prawns'],c:'wraps',i:['wraps','mayo','sweetchilli',['oil',5,5,10,5]],v:[[['salad','spinach'],30,'r'],[['cucumber','pepper','carrot','tomato'],50,'l']],x:['paprika','garlic'],
+  m:['@fry|{1tsp paprika}, salt and pepper','Mix {mayo} with a little finely chopped garlic and spread it on {wraps}.','Add the {p0}[, {v}]. Drizzle with {sweetchilli}.','Fold in the ends and roll up tight. Press it in the hot pan for a minute if you want it crispy.']},
+ {k:'tunasand',n:'Tuna mayo sandwich',sl:'l',t:5,kit:[],p:'tuna',c:'bread',i:['tuna','mayo',['bread',160,80,160,40]],v:[[['corn','onion','cucumber'],40,'r'],[['cucumber','salad'],40,'l']],x:['lemon juice'],
+  m:['Mix {tuna} (drained really well) with {mayo}[, {v1}], {1tsp lemon juice} and plenty of pepper.','Spread it on half of {bread}.[ Add {v2}.]','Put the lids on, press down and cut in half.']},
+ {k:'tunawrap',n:'Tuna crunch wrap',sl:'l',t:5,kit:[],p:'tuna',c:'wraps',i:['tuna','mayo','wraps','cheddar'],v:[[['corn','pepper','onion'],40,'r'],[['salad','cucumber','carrot'],40,'l']],x:['lemon juice','paprika'],
+  m:['Mix {tuna} (drained really well) with {mayo}[, {v1}], {1tsp lemon juice} and a pinch of paprika.','Spread it over {wraps}. Top with grated {cheddar}[ and {v2}].','Fold in the ends and roll up tight.']},
+ {k:'hotsand',n:'Hot {p} and cheese sandwich',sl:'l',t:15,kit:['small'],ps:['chicken','steak'],c:'bread',i:[['bread',80,80,160,80],'mayo',['oil',5,5,10,5],'cheddar'],v:[[['onion','mushroom','pepper'],50,'f'],[['salad','spinach'],20,'l']],x:['paprika'],
+  m:['@fry|{1tsp paprika}, salt and pepper',['Add {v1} and fry until soft and golden.',240],'Turn off the heat. Put grated {cheddar} on top of it all and let it melt.','Toast {bread} and spread with {mayo}. Pile everything in[ with {v2}].']},
+ {k:'bagelm',n:'{P} and soft cheese bagel',sl:'l',t:12,kit:['small'],ps:['chicken','eggs','salmon','steak'],c:'bagels',i:['bagels','soft',['oil',5,5,10,5]],v:[[['cucumber','tomato'],40,'l'],[['spinach','salad'],20,'l']],x:['lemon juice'],
+  m:['@fry|salt and pepper','Slice {bagels} and toast, cut side down, in a dry pan.','Spread with {soft}. Add the {p0} and a squeeze of lemon.','Top with {v}, then the lid.']},
+ {k:'tunabagel',n:'Tuna melt bagel',sl:'l',t:10,kit:['oven'],p:'tuna',c:'bagels',i:['tuna','bagels','mayo','cheddar'],v:[[['onion','corn','pepper'],40,'r'],[['tomato'],40,'l']],x:['paprika'],
+  m:['Heat the grill to high.',['Slice {bagels} and toast the cut sides under the grill.',90],'Mix {tuna} (drained really well) with {mayo}[, {v1}] and pepper. Pile it on the bagels.[ Lay {v2} on top.]',['Cover with grated {cheddar} and a pinch of paprika. Grill until brown and bubbling.',180]]},
+ {k:'quesadilla',n:'{P} quesadilla',sl:'ld',t:15,kit:['small'],ps:['chicken','mince','turkey','kidney'],c:'wraps',i:['wraps',['cheddar',40,20,60,5],['oil',5,5,10,5],'salsa'],v:[[['pepper','onion','corn'],60,'s'],[['spinach','corn'],30,'s']],x:['paprika','cumin','garlic'],
+  m:['@fry|{1tsp paprika}, {1tsp cumin} and salt',['Add {vg}. Fry until soft, then tip into a bowl.',180],'Put half the grated {cheddar} on one half of each of {wraps}. Add the filling, then the rest of the cheese, and fold over.',['Fry in the dry pan on a medium heat, pressing down, until crisp and melted. About 2 minutes a side.',240],'Cut into triangles and dip in {salsa}.']},
+ {k:'chickwrap',n:'Spiced chickpea wrap',sl:'l',t:10,kit:['small'],p:'chickpeas',c:'wraps',i:['chickpeas','wraps',['yoghurt',60,30,60,30],'cheddar',['oil',5,5,10,5]],v:[[['salad','spinach'],30,'r'],[['cucumber','tomato','carrot','pepper'],60,'r']],x:['lemon juice','cumin','paprika','garlic'],
+  m:['Drain {chickpeas}, rinse and pat dry.',['Fry in {oil} with {1tsp cumin}, {1tsp paprika} and salt until crispy.',300],'Mix {yoghurt} with {1tsp lemon juice} and a little chopped garlic.','Spread it on {wraps}. Add the chickpeas, squashed a bit so they stay put, grated {cheddar}[, {v}]. Roll up tight.']},
+ {k:'beantoast',n:'Cheesy beans and eggs on toast',sl:'l',t:10,kit:['small','micro'],p:'baked',c:'bread',i:['baked',['eggs',114,57,171,57],'bread',['cheddar',20,10,40,5],['oil',5,5,10,5]],v:[],x:['paprika'],
+  m:[['Microwave {baked} in a covered bowl with {0.5tsp paprika}, stirring halfway.',120],['Fry {eggs} in {oil} until the whites are set and the edges are crispy.',180],'Toast {bread}. Grate over {cheddar} while it’s hot, pour on the beans and put the eggs on top.','Finish with black pepper.']},
+
+ {k:'overnight',n:'Overnight oats',sl:'b',t:5,kit:[],c:null,i:['oats',['milk',200,150,300,50],['yoghurt',90,60,240,30],'whey','honey'],v:[[['berries','banana','apple'],100,'b']],x:['cinnamon'],
+  m:['The night before, mix {oats}, {milk}, {yoghurt}, {honey} and a pinch of cinnamon[ with {whey}] in a bowl or jar.','Stir in {v1}. Frozen berries are perfect, they thaw overnight and go syrupy.','Cover it and leave it in the fridge. Give it a stir in the morning.']},
+ {k:'porridge',n:'Peanut butter porridge',sl:'b',t:5,kit:['micro'],c:null,i:['oats',['milk',300,250,450,50],'pb','honey'],v:[[['banana','berries','apple'],100,'b']],x:['cinnamon'],
+  m:[['Put {oats}, {milk}, a pinch of cinnamon and a tiny pinch of salt in a big bowl, so it can’t boil over. Microwave, stirring halfway.',180],'Leave it for a minute to thicken. Loosen with a splash of milk if you need to.','Swirl in {pb} and {honey}.[ Top with {v1}.]']},
+ {k:'bshake',n:'Breakfast shake',sl:'b',t:3,kit:['blender'],c:null,i:[['oats',50,30,90,5],['milk',350,250,500,50],'whey','pb'],v:[[['banana','berries'],100,'b']],x:['cinnamon'],
+  m:['Blend {oats} on its own first until fine, so it isn’t gritty.','Add {milk}, {pb}[, {v1}] and a pinch of cinnamon[, then {whey}].','Blend for a full minute. A few ice cubes make it thicker.']},
+ {k:'scrambled',n:'Scrambled eggs on toast',sl:'b',t:8,kit:['small'],c:'bread',i:['eggs',['bread',80,80,160,40],['oil',5,5,10,5]],v:[[['mushroom','tomato','spinach'],75,'f'],[['avocado'],75,'l']],x:['chilli flakes'],
+  m:[['Fry {v1} in half of {oil} with a pinch of salt. Tip onto a plate.',150],['Beat {eggs} with salt and pepper. Cook on a low heat in the rest of the oil, stirring slowly. Take them off while still a bit runny.',120],'Toast {bread}.[ Lay {v2} on it.] Pile on the eggs[ and the {n1}], and finish with a pinch of chilli flakes.']},
+ {k:'eggbagel',n:'Egg and cheese bagel',sl:'b',t:8,kit:['small'],c:'bagels',i:[['eggs',114,57,171,57],'bagels','cheddar',['oil',5,5,10,5],'ketchup'],v:[[['spinach','tomato'],40,'l']],x:[],
+  m:['Slice {bagels} and toast, cut side down, in a dry pan. Put to one side.',['Fry {eggs} in {oil}. Flip them for the last 30 seconds.',180],'Put {cheddar}, sliced, on the eggs and cover the pan until it melts.','Stack it in the bagel with {ketchup}[ and {v1}].']},
+ {k:'eggwrap',n:'Breakfast burrito',sl:'b',t:10,kit:['small'],c:'wraps',i:[['eggs',114,114,171,57],['wraps',62,62,124,62],'cheddar',['oil',5,5,10,5],'salsa'],v:[[['pepper','onion','mushroom','spinach'],50,'s']],x:['paprika'],
+  m:[['Fry {v1} in {oil} until soft.',150],['Beat {eggs} with salt and a pinch of paprika, pour in and stir slowly until just set.',90],'Put it on {wraps} with grated {cheddar} and {salsa}. Fold in the ends and roll up.',['Toast it seam side down in the pan until golden.',60]]},
+ {k:'pbbagel',n:'Peanut butter banana bagel',sl:'bs',t:4,kit:['small'],c:'bagels',i:['bagels','pb',['banana',100,50,100,50],['honey',7,7,7,0],['milk',250,150,400,50]],x:['cinnamon'],
+  m:['Slice {bagels} and toast, cut side down, in a dry pan.','Spread with {pb} while they’re hot. Top with {banana}, sliced, {honey} and a pinch of cinnamon.','Have it with {milk}.']},
+ {k:'yogbowl',n:'Crunchy yoghurt bowl',sl:'b',t:5,kit:['small'],c:null,i:[['yoghurt',240,180,360,30],['oats',40,25,80,5],'nuts','honey'],v:[[['berries','banana','apple'],100,'b']],x:['cinnamon'],
+  m:[['Toast {oats} and {nuts}, roughly chopped, in the dry small pan with a pinch of cinnamon until golden. Keep stirring, they burn fast.',180],'Drizzle half of {honey} over them and stir. That’s your quick granola.','Put {yoghurt} in a bowl. Top with[ {v1},] the granola and the rest of the honey.']},
+ {k:'pancakes',n:'Banana oat pancakes',sl:'b',t:15,kit:['blender','small'],c:null,slow:1,i:['oats',['eggs',114,114,171,57],['banana',100,100,150,50],['milk',100,50,150,50],['yoghurt',90,60,180,30],'honey',['oil',5,5,10,5]],v:[[['berries'],60,'b']],x:['cinnamon'],
+  m:['Blend {oats}, {eggs}, {banana}, {milk} and {1tsp cinnamon} until smooth. Leave it for 2 minutes to thicken.',['Heat {oil} in the small pan on a medium heat. Pour in small rounds and flip when bubbles pop on top. About 2 minutes a side.',480],'[Microwave {v1} for a minute until syrupy. ]Stack the pancakes with {yoghurt}[, the {n1}] and {honey}.']},
+ {k:'frenchtoast',n:'Cinnamon French toast',sl:'b',t:12,kit:['small'],c:'bread',slow:1,i:[['bread',120,80,160,40],['eggs',114,114,171,57],['milk',100,50,150,50],['yoghurt',90,60,180,30],'honey',['oil',5,5,10,5]],v:[[['berries','banana'],80,'b']],x:['cinnamon'],
+  m:['Beat {eggs}, {milk} and {1tsp cinnamon} in a wide bowl.','Soak {bread} in it, about 20 seconds a side.',['Fry in {oil} on a medium heat until golden, about 3 minutes a side.',360],'Top with {yoghurt}[, {v1}] and {honey}.']},
+ {k:'pbtoast',n:'Peanut butter banana toast',sl:'bs',t:4,kit:['small'],c:'bread',i:['bread','pb',['milk',250,150,400,50]],v:[[['banana','berries'],100,'b']],x:['cinnamon'],
+  m:['Toast {bread} and spread with {pb} while it’s hot.','Top with[ {v1} and] a pinch of cinnamon.','Have it with {milk}.']},
+ {k:'plaintoast',n:'Honey toast',sl:'bs',t:3,kit:[],c:'bread',last:1,i:[['bread',80,40,160,40],'honey'],x:['cinnamon'],m:['Toast {bread}. Spread with {honey} and add a pinch of cinnamon.']},
+ {k:'fruitcakes',n:'Banana honey rice cakes',sl:'bs',t:2,kit:[],c:null,last:1,i:[['cakes',27,18,54,9],'honey'],v:[[['banana'],100,'b']],x:['cinnamon'],m:['Put {cakes} on a plate.[ Lay {v1} on top.]','Drizzle with {honey} and add a pinch of cinnamon.']},
+
+ {k:'bigshake',n:'Bulking shake',sl:'s',t:3,kit:['blender'],c:null,i:[['milk',350,200,500,50],'whey','pb',['oats',30,20,60,5]],v:[[['banana','berries'],100,'b']],x:[],
+  m:['Blend {oats} on its own first until fine.','Add {milk} and {pb}[, plus {v1}][, then {whey}].','Blend for a full minute. A few ice cubes make it thicker.']},
+ {k:'shake',n:'Protein shake',sl:'s',t:1,kit:[],c:null,i:['milk','whey'],x:[],m:['Pour in {milk} first, then {whey}, so it doesn’t clump. Shake hard for 20 seconds.']},
+ {k:'milkglass',n:'Big glass of milk',sl:'s',t:1,kit:[],c:null,i:[['milk',350,200,600,50]],x:[],m:['Pour {milk}. Easy calories and protein, no cooking.']},
+ {k:'yogoats',n:'Honey nut yoghurt',sl:'s',t:2,kit:[],c:null,i:[['yoghurt',150,90,300,30],['oats',30,15,70,5],'nuts','honey'],x:['cinnamon'],m:['Stir {oats} into {yoghurt} with a pinch of cinnamon.','Top with {nuts}, roughly chopped, and {honey}.']},
+ {k:'oatpot',n:'Honey cinnamon porridge',sl:'s',t:4,kit:['micro'],c:null,i:[['oats',50,30,100,5],['milk',250,150,400,50],'honey'],x:['cinnamon'],m:[['Put {oats}, {milk} and a tiny pinch of salt in a big bowl. Microwave, stirring halfway.',180],'Leave it a minute to thicken, then top with {honey} and cinnamon.']},
+ {k:'tunatoast',n:'Tuna melt on toast',sl:'s',t:8,kit:['oven'],p:'tuna',c:'bread',i:['tuna',['bread',80,40,120,40],['mayo',15,15,15,0],['cheddar',20,10,40,5]],x:['paprika'],m:['Heat the grill to high. Toast {bread} on one side.','Mix {tuna} (drained really well) with {mayo} and pepper. Spread it on the untoasted side.',['Cover with grated {cheddar} and a pinch of paprika. Grill until bubbling.',150]]},
+ {k:'yogfruit',n:'Yoghurt, fruit and honey',sl:'s',t:2,kit:[],c:null,i:['yoghurt','honey'],v:[[['berries','banana','apple'],100,'b']],x:['cinnamon'],m:['Put {yoghurt} in a bowl.[ Add {v1}, warmed in the microwave for 40 seconds if frozen.]','Finish with {honey} and a pinch of cinnamon.']},
+ {k:'applepb',n:'Apple slices and peanut butter',sl:'s',t:2,kit:[],c:null,i:[['apple',130,130,130,130],'pb'],x:['cinnamon'],m:['Core {apple} and cut into wedges.','Microwave {pb} in a small bowl for 15 seconds so it’s runny. Add a pinch of cinnamon and dip.']},
+ {k:'cakespb',n:'Peanut butter banana rice cakes',sl:'s',t:2,kit:[],c:null,i:['cakes','pb'],v:[[['banana'],100,'b']],x:['cinnamon'],m:['Spread {pb} on {cakes}.','[Top with {v1}. ]Finish with a pinch of cinnamon.']},
+ {k:'nutsfruit',n:'Nuts and a banana',sl:'s',t:1,kit:[],c:null,i:['nuts',['banana',100,100,100,0]],x:[],m:['Grab {nuts} and {banana}. A good one for your gym bag.']},
+ {k:'cheesetoast',n:'Cheese on toast',sl:'s',t:6,kit:['oven'],c:'bread',i:['bread',['cheddar',30,20,60,5]],v:[[['tomato','onion'],40,'l']],x:['paprika'],m:['Heat the grill to high. Toast {bread} on one side, then turn it over.','[Lay {v1} on the untoasted side. ]Cover with grated {cheddar} and a pinch of paprika.',['Grill until brown and bubbling.',120]]},
+ {k:'cakescheese',n:'Melted cheese rice cakes',sl:'s',t:3,kit:['micro'],c:null,i:['cakes',['cheddar',30,20,60,5],['sweetchilli',15,15,15,0]],v:[[['tomato'],40,'l']],x:[],m:['Put {cakes} on a plate.[ Lay {v1} on them with a pinch of salt.]',['Cover with grated {cheddar} and microwave until it melts.',25],'Drizzle with {sweetchilli}. Eat them straight away while they’re crunchy.']},
+ {k:'eggsnack',n:'Dippy eggs and soldiers',sl:'s',t:10,kit:['pan'],c:'bread',i:[['eggs',114,57,171,57],['bread',40,40,120,40]],x:[],m:[['Boil water in the big pan. Lower in {eggs} with a spoon. 6 minutes for dippy, 9 for hard.',360],'Toast {bread} and cut into strips.','Cut the tops off, add salt and pepper, and dip.']}
+];
+/* one entry per version, so "chicken curry" and "tofu curry" are separate recipes */
+const RECIPES={},NOKEEP=['salmon','whitefish','prawns','eggs'];   // fish and eggs don't make good leftovers, and cooked prawns should only be heated once
+BOOK.forEach(b=>(b.ps||[b.p||null]).forEach(p=>{
+  const nm=p&&PNAME[p],id=b.ps?`${b.k}-${p}`:b.k,i=[...(b.ps&&p&&!b.i.some(x=>(x[0].length>1?x[0]:x)===p)?[p]:[]),...b.i].map(x=>{const a=Array.isArray(x)?x:[x,...(AMT[x]||[FIXED[x],FIXED[x],FIXED[x],0])];return{id:a[0],b:a[1],lo:a[2],hi:a[3],st:a[4]};});
+  RECIPES[id]={...b,id,p,i,opt:['overnight','bshake','bigshake'].includes(b.k)?['whey']:[],keep:!!b.keep&&(!NOKEEP.includes(p)||b.k==='tunapasta'),v:b.v||[],n:cap(b.n.replace('{P}',nm).replace('{p}',String(nm).toLowerCase()))};
+}));
+[['1','Light meal out'],['2','Meal out'],['3','Big meal out']].forEach(([k,n])=>RECIPES['out'+k]={k:'out',id:'out'+k,n,sl:'',t:0,kit:[],p:null,c:null,out:1,i:[{id:'out'+k,b:100,lo:100,hi:100,st:0}],v:[],x:[],m:[],opt:[]});
+const SLOTN={b:'Breakfast',l:'Lunch',d:'Dinner',s:'Snack'};
+
+/* ---------- your choices ---------- */
+const MEALS0=()=>({kit:KIT.map(k=>k[0]),avoid:[],left:true,n:4,budget:0,price:{},like:{},stock:{},have:{},thaw:{},shop:'aldi',shopDay:0,last:[],used:false,picks:{p:['chicken','mince','salmon','eggs','tuna'],c:['rice','pasta','potato','noodles','wraps','bread'],v:['broccoli','pepper','onion','spinach','peas','tomato','salad'],b:PICK.b.map(x=>x[0]).filter(x=>!['cakes','nuts','whey'].includes(x))},week:{},plan:null,got:{}});
+function M(){if(!app.meals||typeof app.meals!=='object')app.meals=MEALS0();const m=app.meals,z=MEALS0();if(!m.np){m.np=1;const no=/\bpork\b/i;if(no.test(JSON.stringify(m)))for(const k in m){const v=m[k];if(k==='picks')for(const g in v)v[g]=v[g].filter(x=>!no.test(x));else if(Array.isArray(v))m[k]=v.filter(x=>!no.test(JSON.stringify(x)));else if(v&&typeof v==='object'){if(k==='plan'){if(no.test(JSON.stringify(v)))m[k]=null;}else for(const j in v)if(no.test(j)||no.test(JSON.stringify(v[j])))delete v[j];}}}for(const k in z)if(m[k]===undefined)m[k]=z[k];if(m.shop!==SHOPNOW)useShop(m.shop);return m;}
+const dowOf=d=>(new Date(d+'T12:00:00').getDay()+6)%7;
+const wk=d=>({t:1,s:1,n:M().n,...M().week[dowOf(d)]});          // n: times you eat. t: 0 busy, 1 normal, 2 time to cook. s: 0 light, 1 normal, 2 big
+const TIMES=['Busy','Normal','Time to cook'],SIZES=['Light','Normal','Big'],TMAX=[15,35,60];
+
+/* ---------- which recipes fit ---------- */
+const banned=()=>new Set(AVOID.filter(a=>M().avoid.includes(a[0])).flatMap(a=>a[1]));
+const allPicks=()=>{const p=M().picks;return new Set([...p.p,...p.c,...p.v,...p.b]);};
+const FREE=['oil','honey','toms','coconut','paste','pesto','mayo','soft','kidney','pouch','buns','milk','cheddar','yoghurt','sweetchilli','ketchup','salsa'];
+/* how: 0 only what you picked, 1 any carb, 2 anything you can eat */
+function fits(r,slot,time,how=0){
+  const m=M(),no=banned(),has=allPicks();
+  if(!r.sl.includes(slot)||m.like[r.id]===-1||r.kit.some(k=>!m.kit.includes(k))||r.t>TMAX[time]||r.i.some(x=>no.has(x.id)&&!r.opt.includes(x.id))||r.x.some(x=>no.has('@'+x)))return false;
+  if(r.i.some(x=>x.id==='whey'&&!r.opt.includes('whey'))&&!has.has('whey'))return false;
+  if(r.last&&how<2)return false;
+  if(how>1)return slot==='b'||slot==='s'||!r.p||m.picks.p.includes(pickOf(r.p));
+  if(r.p&&!m.picks.p.includes(pickOf(r.p)))return false;
+  const bs=slot==='b'||slot==='s';
+  return r.i.every(x=>x.id===r.p||r.opt.includes(x.id)||has.has(pickOf(x.id))||(how&&x.id===r.c)||(x.id==='kidney'&&r.p!=='kidney')||(!bs&&FREE.includes(x.id)&&pickOf(x.id)!=='rice')||['oil','honey','sweetchilli','ketchup','salsa','mayo'].includes(x.id));
+}
+function options(slot,time){for(const hs of[[0,1],[2]])for(let t=time;t<3;t++)for(const how of hs){const l=Object.values(RECIPES).filter(r=>fits(r,slot,t,how));if(l.length)return l;}return Object.values(RECIPES).filter(r=>r.last);}
+/* veg comes from what you picked, sharing it out so packs get used up */
+function chooseVeg(r,used){const has=allPicks(),no=banned(),out=[];
+  r.v.forEach(([ch,g],q)=>{const l=ch.filter(x=>has.has(x)&&!no.has(x)&&!out.some(o=>o[0]===x));if(!l.length)return;l.sort((a,b)=>(used[a]||0)-(used[b]||0)||ch.indexOf(a)-ch.indexOf(b));const x=l[0],u=ING[x].u;used[x]=(used[x]||0)+1;out.push([x,u?Math.max(.5,Math.round(g/u*2)/2)*u:g,q]);});return out;}
+
+/* ---------- portions ---------- */
+const macros=a=>{const o={calories:0,protein:0,carbs:0,fats:0};for(const id in a){const x=ING[id],g=a[id]/100;if(!x)continue;o.calories+=x.k*g;o.protein+=x.p*g;o.carbs+=x.c*g;o.fats+=x.f*g;}return o;};
+const addM=l=>l.reduce((a,m)=>{FK.forEach(([k])=>a[k]+=m[k]);return a;},{calories:0,protein:0,carbs:0,fats:0});
+const dayM=d=>addM(d.items.map(i=>macros(i.a)));
+const dayT=d=>d.off?addM([dayM(d),d.off]):dayM(d);
+const roundM=m=>({calories:Math.round(m.calories),protein:r1(m.protein),carbs:r1(m.carbs),fats:r1(m.fats)});
+function newItem(slot,r,used){const a={},has=allPicks(),no=banned();r.i.forEach(x=>{if(!r.opt.includes(x.id)||(has.has(x.id)&&!no.has(x.id)))a[x.id]=x.b;});const v=chooseVeg(r,used);v.forEach(([id,g])=>a[id]=(a[id]||0)+g);return{slot,r:r.id,a,v:v.map(x=>x[0]),vs:v.map(x=>x[2]),ate:false};}
+/* nudge each ingredient up or down a step until the day lands on your goals */
+function fitDay(d,lockDinner){
+  const p=app.profile,T={calories:+p.calories||2500,protein:+p.protein||130,carbs:+p.carbs||300,fats:+p.fats||75},few=d.n===2,share=(few?[.32,.4,.46]:d.n===3?[.25,.33,.41]:[.22,.29,.37])[d.s]||.29,f=few?1.25:d.n===3?1.15:1;
+  const vars=[];d.items.forEach(it=>{if(it.ate||it.left||(lockDinner&&it.slot==='d'))return;RECIPES[it.r].i.forEach(x=>{if(!x.st||x.hi<=x.lo||!(x.id in it.a))return;
+    const g=it.slot==='s'||ING[x.id].u===110?1:f;vars.push({it,id:x.id,lo:x.lo,hi:x.lo+Math.floor((x.hi*g-x.lo)/x.st+.01)*x.st,st:x.st,b:x.b*g});});});
+  const tot=dayT(d),din=d.items.find(i=>i.slot==='d'),lun=d.items.find(i=>i.slot==='l');let dk=din?macros(din.a).calories:0,reg=0;
+  const rg=(v,a)=>.05*((a-v.b)/v.b)**2;vars.forEach(v=>reg+=rg(v,v.it.a[v.id]));
+  const cost=(k,pr,c,f,dn,r)=>{const q=(x,t)=>(x-t)/t;return 500*q(k,T.calories)**2+(pr<T.protein?400*q(pr,T.protein)**2:60*Math.max(0,q(pr,T.protein*1.06))**2)+90*q(c,T.carbs)**2+90*q(f,T.fats)**2+(din&&!din.ate?35*(dn/T.calories-share)**2:0)+r;};
+  let cur=cost(tot.calories,tot.protein,tot.carbs,tot.fats,dk,reg);
+  const moves=()=>{const m=[];vars.forEach((v,i)=>[-1,1].forEach(s=>{const a=v.it.a[v.id]+s*v.st;if(a>=v.lo-.01&&a<=v.hi+.01)m.push([i,s]);}));return m;};
+  const tryM=ms=>{let k=tot.calories,pr=tot.protein,c=tot.carbs,f=tot.fats,dn=dk,r=reg;ms.forEach(([i,s])=>{const v=vars[i],x=ING[v.id],g=s*v.st/100,a=v.it.a[v.id];k+=x.k*g;pr+=x.p*g;c+=x.c*g;f+=x.f*g;if(v.it===din)dn+=x.k*g;r+=rg(v,a+s*v.st)-rg(v,a);});return cost(k,pr,c,f,dn,r);};
+  const doM=ms=>ms.forEach(([i,s])=>{const v=vars[i],x=ING[v.id],g=s*v.st/100,a=v.it.a[v.id];tot.calories+=x.k*g;tot.protein+=x.p*g;tot.carbs+=x.c*g;tot.fats+=x.f*g;if(v.it===din)dk+=x.k*g;reg+=rg(v,a+s*v.st)-rg(v,a);v.it.a[v.id]=a+s*v.st;});
+  for(let n=0;n<300;n++){
+    const m=moves();let best=null,bc=cur-1e-6;
+    m.forEach(x=>{const c=tryM([x]);if(c<bc){bc=c;best=[x];}});
+    if(!best)m.forEach((x,i)=>m.slice(i+1).forEach(y=>{if(x[0]===y[0])return;const c=tryM([x,y]);if(c<bc){bc=c;best=[x,y];}}));
+    if(!best)break;doM(best);cur=bc;
+  }
+  return cur;
+}
+/* how close a day has to land: calories, protein, carbs, fat */
+const goals=()=>{const p=app.profile;return{calories:+p.calories||2500,protein:+p.protein||130,carbs:+p.carbs||300,fats:+p.fats||75};};
+const inRange=(k,v,T=goals())=>k==='calories'?Math.abs(v/T[k]-1)<=.05:k==='protein'?v>=T[k]*.95:Math.abs(v/T[k]-1)<=.15;
+const hits=d=>{const m=dayT(d),T=goals();return FK.every(([k])=>inRange(k,m[k],T));};
+/* If portions alone can't land it, add, change or drop something small.
+   Past the number of times you want to eat, it goes on the side of a meal you're already having. */
+function fitWithSnacks(d,used,lock,lam=0){
+  const base=[...d.items],small=i=>i.slot==='s'&&!i.ate,cp=l=>l.map(i=>i.ate?i:{...i,a:{...i.a}}),seen=used._s??={};
+  const score=l=>{const q={...d,items:l},c=fitDay(q,lock);return c+l.reduce((a,i)=>a+(i.slot==='s'?.25*(seen[i.r]||0)+.12:0)+lam*Object.keys(i.a).reduce((z,id)=>z+gramCost(id,i.a[id]),0),0);};
+  let cur=score(d.items);
+  for(let n=0;n<7;n++){
+    if(hits(d)&&(n||!lam))break;
+    const slots=Math.max(0,d.n-3),sm=d.items.filter(small),opts=options('s',Math.min(1,d.t)).filter(r=>!d.items.some(i=>i.r===r.id)).sort((a,b)=>(seen[a.id]||0)-(seen[b.id]||0)||Math.random()-.5).slice(0,12);
+    const m=dayT(d),over=m.calories>goals().calories*1.03,low=m.calories<goals().calories*.97||m.protein<goals().protein*.97,tries=[];
+    if(d.items.filter(i=>i.slot==='s').length<slots+(d.n===2?4:3)&&(low||n))opts.forEach(r=>{const it=newItem('s',r,{});if(d.items.filter(i=>i.slot==='s'&&!i.w).length>=slots){const c=s=>d.items.filter(i=>i.w===s).length,has=s=>d.items.some(i=>i.slot===s);it.w=['l','d','b'].filter(has).sort((a,b)=>c(a)-c(b))[0];}tries.push([...cp(d.items),it]);});
+    sm.forEach(o=>{const k=d.items.indexOf(o);opts.slice(0,8).forEach(r=>{const l=cp(d.items);l[k]=newItem('s',r,{});if(o.w)l[k].w=o.w;tries.push(l);});if(o.w||over)tries.push(cp(d.items).filter((_,i)=>i!==k));});
+    let best=null,bc=cur-.02;tries.forEach(l=>{const c=score(l);if(c<bc){bc=c;best=l;}});
+    if(!best)break;d.items=best;cur=bc;
+  }
+  d.items.forEach(i=>{if(i.slot==='s')seen[i.r]=(seen[i.r]||0)+1;});
+}
+
+/* ---------- build the week ---------- */
+const canReheat=()=>M().kit.includes('micro')||M().kit.includes('pan');
+function makeDays(dates,before,lam=0,tries=60){
+  const m=M(),pk=m.picks,opt={},O=(s,t)=>opt[s+t]??=options(s,t);
+  const vary=(l,sc)=>{let b=null,bs=-1e9;l.forEach(r=>{const s=sc(r)+Math.random()*2.2-lam*rc(r);if(s>bs){bs=s;b=r;}});return b;};
+  const last=new Set(m.last),T1=r=>(m.like[r.id]===1?2.4:0)-(last.has(r.id)&&m.like[r.id]!==1?1.6:0)+.9*r.i.filter(x=>stock(x.id)>=x.b*.8).length;
+  const rcs={},rc=r=>rcs[r.id]??=1.6*r.i.reduce((a,x)=>a+gramCost(x.id,x.b),0);
+  let best=null,bs=-1e9;
+  for(let n=0;n<tries;n++){
+    const days=[],cnt={},ps={},cs={},ids=new Set();let total=0,prev=before?.items.find(i=>i.slot==='d'),lastP=prev&&RECIPES[prev.r].p,lastC=prev&&RECIPES[prev.r].c;
+    const take=r=>{cnt[r.k]=(cnt[r.k]||0)+1;r.i.forEach(x=>ids.add(x.id));};
+    /* two breakfasts and three snacks on rotation keeps the shopping short */
+    const pool=(slot,k,t)=>{const l=O(slot,t),o=[];while(o.length<Math.min(k,l.length)){const r=vary(l.filter(x=>!o.includes(x)),x=>T1(x)-.35*x.i.filter(y=>!ids.has(y.id)).length+(slot==='s'?macros(newItem('s',x,{}).a).protein/12:macros(newItem('b',x,{}).a).protein/14)-(x.last?9:0));o.push(r);r.i.forEach(x=>ids.add(x.id));}return o;};
+    const bf=[pool('b',2,0),pool('b',3,2)],sn=pool('s',5,1);
+    dates.forEach((date,i)=>{
+      const w=wk(date),d={date,t:w.t,s:w.s,n:w.n,items:[]},next=dates[i+1]&&wk(dates[i+1]);
+      const br=w.t===2?bf[1].find(r=>r.slow)||bf[1][i%bf[1].length]:bf[0][i%bf[0].length];if(w.n>2)d.items.push({slot:'b',R:br});
+      const dn=vary(O('d',w.t),r=>{const pp=pickOf(r.p||''),fish=['salmon','prawns'].includes(r.p);
+        return-3.5*(cnt[r.k]||0)-2.2*(ps[pp]||0)+T1(r)-1.3*(cs[r.c]||0)-(pp===lastP?2:0)-(r.c===lastC?1.5:0)+(w.s===2?(r.big?3:r.light?-4:0):w.s===0?(r.light?4:r.big?-4:0):0)+(w.t===2&&r.t>=40?2.5:0)+(m.left&&r.keep&&next?(next.t===0?2.5:1.2):0)+(r.p==='salmon'&&i<2?1:0)-(r.p==='salmon'&&i>3?1.5:0)-.25*r.i.filter(x=>!ids.has(x.id)).length;});
+      take(dn);const pp=pickOf(dn.p||'');ps[pp]=(ps[pp]||0)+1;cs[dn.c]=(cs[dn.c]||0)+1;lastP=pp;lastC=dn.c;
+      if(m.left&&canReheat()&&prev&&RECIPES[prev.r||prev.R.id]?.keep)d.items.push({slot:'l',left:true});
+      else{const r=vary(O('l',Math.min(1,w.t)),r=>T1(r)-3*(cnt[r.k]||0)-1.2*(ps[pickOf(r.p||'')]||0)-(r===dn?6:0)-(r.p&&pickOf(r.p)===pp?1:0)-.3*r.i.filter(x=>!ids.has(x.id)).length);take(r);ps[pickOf(r.p||'')]=(ps[pickOf(r.p||'')]||0)+.6;d.items.push({slot:'l',R:r});}
+      const dd={slot:'d',R:dn};d.items.push(dd);prev=dd;
+      const wh=x=>x.R?.i.some(y=>y.id==='whey');let c=0;for(let j=0;j<sn.length&&c<w.n-3;j++){const r=sn[(i+j)%sn.length];if(d.items.some(x=>x.R===r)||(wh({R:r})&&d.items.some(wh)))continue;d.items.push({slot:'s',R:r});c++;}
+      days.push(d);
+    });
+    total-=(.55+lam*.35)*ids.size;pk.p.forEach(x=>{if(!ps[x])total-=x==='eggs'||lam?0:2.5;});pk.c.forEach(x=>{if(!cs[x])total-=lam?.2:.8;});for(const k in cnt)total-=3*Math.max(0,cnt[k]-1)**2;
+    if(total>bs){bs=total;best=days;}
+  }
+  const used={};let y=before;
+  best.forEach((d,i)=>{
+    d.items=d.items.map(x=>x.left?leftover(y):newItem(x.slot,x.R,used));
+    fitWithSnacks(d,used,false,lam*.12);y=d;
+  });
+  return best;
+}
+const leftover=y=>{const n=y.items.find(i=>i.slot==='d');return{slot:'l',r:n.r,a:{...n.a},v:[...n.v],vs:[...(n.vs||[])],left:true,ate:false};};
+/* a few days still need full packs, so the budget shrinks by less than the days do */
+const shopBudget=(b,n)=>!b||n>=7?b:Math.ceil(b*(.35+.65*n/7)/5)*5;
+const bud=()=>shopBudget(M().budget,M().plan?.days.length||7);
+const span=(a,n)=>n===1?fmtDate(a,{weekday:'long'}):`${fmtDate(a,{weekday:'long'})} to ${fmtDate(addDays(a,n-1),{weekday:'long'})}`;
+/* with a budget: try the normal week first, then lean on cheaper meals until it fits */
+function bestDays(dates,before){
+  const N=before&&M().plan?M().plan.days.length:dates.length,B=shopBudget(M().budget,N)*dates.length/N,few=dates.length<6;let best=null,bc=1e9;   // few days: reuse what you buy, so less is left over
+  for(const lam of B?few?[.6,1,1.5,3,1,5,3,8,5,8]:[0,.6,1.5,3,5,8,5,8,5,8,5,8]:few?[1,1.5,1,1.5,1,1.5]:[0,0,0,0,0,0]){const ds=makeDays(dates,before,lam,lam?30:60),c=tillFor(ds),miss=ds.filter(d=>!hits(d)).length,s=(B?Math.max(0,c-B):0)+(few?c*.3:0)+miss*6;if(s<bc){bc=s;best=ds;}if((!B||c<=B)&&!miss&&(!few||B))break;}
+  return best;
+}
+/* what you ticked off as bought, less what's been eaten */
+function surplus(){const m=M(),o={};if(!m.plan)return o;const all=planGrams(m.plan.days),t=todayISO(),gone=planGrams(m.plan.days.map(d=>({items:d.items.filter(i=>i.ate||(d.date<t))})));
+  for(const id in all){const x=ING[id],bought=m.got[id]?packs(id,Math.max(1,all[id]-stock(id)))*(x.pk?.[0]||x.u||0):0,g=bought+stock(id)-(gone[id]||0),one=x.pk?.[0]||x.u;if(g>=Math.min(one*.2,AMT[id]?.[1]||60)&&(m.got[id]||stock(id)))o[id]=Math.round(g);}
+  return o;}
+/* keep ticks on the shopping list unless you now need more */
+function keepGot(fn){const a=planGrams(M().plan.days),b0={};for(const id in a)b0[id]=packs(id,a[id]);fn();const b=planGrams(M().plan.days);for(const id in M().got)if(id[0]!=='@'&&(!b[id]||packs(id,b[id])>(b0[id]||0)))delete M().got[id];}
+function buildPlan(start,n=7){
+  const dates=Array.from({length:n},(_,i)=>addDays(start,i));
+  const m=M();if(m.plan)m.last=[...new Set(m.plan.days.flatMap(d=>d.items.filter(i=>i.slot==='d').map(i=>i.r)))];
+  m.plan={start,days:bestDays(dates),goal:goalKey()};Object.keys(m.got).forEach(k=>{if(k[0]==='@')m.have[k]=1;});m.got={};m.used=true;
+}
+const goalKey=()=>FK.map(([k])=>app.profile[k]).join();
+const planDay=d=>M().plan?.days.find(x=>x.date===d)||null;
+const cost7=()=>M().plan?tillFor(M().plan.days):0;
+const used7=()=>M().plan.days.reduce((z,d)=>z+d.items.reduce((y,it)=>y+(RECIPES[it.r].out?0:Object.keys(it.a).reduce((q,id)=>q+gramCost(id,it.a[id]),0)+RECIPES[it.r].x.length*.06),0),0);
+/* food logged today that isn't from the plan */
+function extras(d){const n=foodFor(d.date),o={};if(!n)return null;const l=addM(d.items.filter(i=>i.ate&&i.log).map(i=>i.log));FK.forEach(([k])=>o[k]=Math.max(0,(+n[k]||0)-l[k]));return o.calories>=60?o:null;}
+const drift=d=>{if(d.date!==todayISO()||!d.items.some(i=>!i.ate))return 0;const e=extras(d);return Math.round((e?.calories||0)-(d.off?.calories||0));};
+function fixToday(i){change('The rest of today fits again',()=>{const d=M().plan.days[i],e=extras(d);if(e)d.off=e;else delete d.off;resettle(i);});}
+const fresh=d=>d.date>=todayISO()&&!d.items.some(i=>i.ate);
+/* after a swap: same day first, then tomorrow's lunch if it was leftovers */
+function resettle(i){keepGot(()=>settle(i));}
+function settle(i){
+  const ds=M().plan.days,used={},hasNext=ds[i+1]&&!ds[i+1].items.some(x=>x.slot==='l'&&x.ate);
+  fitWithSnacks(ds[i],used,!!ds[i].items.find(x=>x.slot==='d'&&x.ate));
+  const n=ds[i+1];if(!n||!hasNext)return;const li=n.items.findIndex(x=>x.slot==='l'),L=n.items[li],dn=ds[i].items.find(x=>x.slot==='d'),keep=dn&&RECIPES[dn.r].keep;if(li<0)return;
+  if(L.left||(keep&&M().left&&canReheat()&&L.auto)){
+    if(keep)n.items[li]=leftover(ds[i]);
+    else{const o=options('l',Math.min(1,n.t)).filter(r=>r.id!==dn?.r);n.items[li]={...newItem('l',o[Math.floor(Math.random()*o.length)]||options('l',1)[0],used),auto:true};}
+    fitWithSnacks(n,used,true);
+  }
+}
+/* your goals changed: same meals, new portions, for days you haven't started */
+function refit(){change('Portions updated',()=>{const p=M().plan;p.days.forEach((d,i)=>{if(!fresh(d))return;const L=d.items.findIndex(x=>x.left);if(L>=0&&p.days[i-1]?.items.some(x=>x.slot==='d'))d.items[L]=leftover(p.days[i-1]);fitWithSnacks(d,{});});p.goal=goalKey();});}
+function shuffle(){ask(shopped()?'You’ve already shopped, so new meals could mean buying more. To swap just one, open it and tap Change.':'Shuffle the rest of the week? Your shopping list will change.','Shuffle',()=>{change('New meals',()=>{const p=M().plan,i=p.days.findIndex(fresh);if(i<0)return;const nd=bestDays(p.days.slice(i).map(d=>d.date),p.days[i-1]);keepGot(()=>p.days.splice(i,9,...nd));p.goal=goalKey();});});}
+
+/* ---------- words and amounts ---------- */
+const HALF=v=>{const w=Math.floor(v+.01),h=v-w>.2;return w&&h?`${w}½`:h?'½':String(w);};
+function amt(id,g){const x=ING[id];
+  if(x.u){const n=Math.round(g/x.u*2)/2;return`${HALF(n)} ${n>1?x.many:x.one}`;}
+  if(x.ts){const n=Math.round(g/x.ts);return n>=3&&n%3===0?`${n/3} tbsp ${x.n}`:`${n} tsp ${x.n}`;}
+  if(x.tb){const n=Math.round(g/x.tb*2)/2;return`${HALF(Math.max(.5,n))} tbsp ${x.n}`;}
+  return`${nf(g)} ${x.ml?'ml':'g'} ${x.n}`;}
+/* for a kitchen with no scales */
+const FR=[[.25,'¼'],[.33,'⅓'],[.5,'½'],[.67,'⅔'],[.75,'¾'],[1,'1']];
+const near=v=>FR.reduce((b,x)=>Math.abs(x[0]-v)<Math.abs(b[0]-v)?x:b)[1];
+const mixed=v=>{const w=Math.floor(v),r=v-w;if(r<.13)return String(w);const q=near(r);return q==='1'?String(w+1):(w||'')+q;};
+function hint(id,g){const x=ING[id];
+  if(x.u||x.ts)return'';if(x.tb)return`${nf(g)} g`;
+  if(x.mug)return`About ${mixed(Math.max(.25,g/x.mug))} mug${g/x.mug>1.12?'s':''}`;
+  if(x.each){const n=Math.max(1,Math.round(g/x.each));return`About ${n} medium`;}
+  if(x.grip){const n=Math.max(1,Math.round(g/x.grip));return`About ${plural(n,'handful')}`;}
+  if(x.pk){const n=g/x.pk[0];return n<.13?'':`About ${mixed(Math.max(.25,n))} ${x.pk[1]}${n>1.12&&!/ /.test(x.pk[1])?'s':''}`;}return'';}
+const listOf=l=>l.length>1?l.slice(0,-1).join(', ')+' and '+l.at(-1):l[0]||'';
+/* how many portions tonight's cooking has to make */
+function portions(i,it){if(it.slot!=='d')return 1;const n=M().plan.days[i+1]?.items.find(x=>x.slot==='l');return n?.left&&n.r===it.r?2:1;}
+const QN=v=>v<1?({.25:'¼',.5:'½',.75:'¾'}[v]||v):v%1?Math.floor(v)+'½':v;
+function stepsFor(it,n){
+  const r=RECIPES[it.r],a=id=>(it.a[id]||0)*n,p=r.p,out=[],p0=P0[p]||String(PNAME[p]||'').toLowerCase();
+  const veg=[null,null];it.v.forEach((id,k)=>veg[it.vs?.[k]??k]=id);
+  const vw=q=>{const id=veg[q],c=CUT[r.v[q]?.[2]]?.[id];return id?amt(id,a(id))+(c?` (${c})`:''):'';},vs=[vw(0),vw(1)],gar=plural(n,'garlic clove')+' (finely chopped)';
+  const T={v1:vs[0],v2:vs[1],n1:veg[0]?ING[veg[0]].n.replace(/^frozen |^tinned /,''):'',v:listOf(vs.filter(Boolean)),vg:listOf([...vs.filter(Boolean),gar]),g:gar,p:p?amt(p,a(p)):'',p0,pm:p==='tuna'?amt(p,a(p))+' (drained)':'the '+p0,cube:'1 stock cube'};
+  const val=k=>k in T?T[k]:it.a[k]?amt(k,a(k)):'';
+  let half=false;const base=a('rice')||a('pasta')||a('couscous');
+  const say=t=>{let gone=false;const o=t.replace(/\[([^\]]*?\{(\w+)\}[^\]]*)\]/g,(_,q,k)=>val(k)?q:'')
+    .replace(/\{([\d.]+)(tsp|tbsp) ([^}]+)\}/g,(_,q,u,w)=>q*n>=3&&u==='tsp'?`${QN(q*n/3)} tbsp ${w}`:`${QN(q*n)} ${u} ${w}`)
+    .replace(/\{w([\d.]+)\}/g,(_,k)=>`${nf(Math.max(50,Math.round((base*k-a('coconut')-a('toms')*.8)/50)*50))} ml water`)
+    .replace(/\{(\w+)\}/g,(_,k)=>{const x=val(k);if(!x)gone=true;return x;});return gone?'':o.trim().replace(/grated ([\d.]+ g) cheddar/g,'$1 grated cheddar').replace(/half the (\d+ g)/,'half of the $1').replace(/(\d+ ml) water, boiling/,'$1 boiling water');};
+  r.m.forEach(s=>{
+    let[t,sec]=Array.isArray(s)?s:[s,0];
+    if(t.startsWith('@fry')){const w=t.split('|')[1];
+      if(p==='eggs'){if(r.k==='hash')t=`Heat {oil} in the big pan with ${w}.`;else[t,sec]=['Fry {p} in {oil} until the whites are set.',180];}
+      else{const f=FRY[p];t=f[2]?`${f[0]}${w?` Season with ${w}.`:''} ${f[1]}`:f[0];sec=f[2];}}
+    if(t==='@egg'){if(p!=='eggs')return;[t,sec]=['Make gaps and crack in {p}. Cover until the whites are set.',300];}
+    if(t==='@tray'){
+      out.push([say('Add {vg}. Toss it all in the oil.'),0]);
+      if(p==='salmon'){out.push(['Put it back in the oven until the potatoes are nearly done.',600]);out.push([say('Season {p} with salt, pepper and a squeeze of lemon. Lay it on top and roast until it flakes easily.'),780]);}
+      else if(p==='whitefish')out.push([say('Lay {p}, still frozen, on top. Season with salt, pepper and a squeeze of lemon. Roast until it flakes easily.'),1500]);
+      else out.push([say(`Season {p} with salt, pepper and {1tsp paprika} and lay it on top. Roast until ${p==='thigh'?'the edges are crispy and the juices run clear':'cooked through, with no pink'}.`),p==='thigh'?1800:1500]);
+      return;}
+    let o=say(t.replace('the rest of the oil',half?'{oil}':'the rest of the oil'));if(!o&&t.includes('{v')){if(t.includes('half of {oil}'))half=true;const w=/\{oil\}/.test(t)&&!/half of|rest of/.test(t),q=/\{(g|vg)\}/.test(t);if(w||q){o=say(w?q?'Heat {oil} in the pan. Add {g} for a minute.':'Heat {oil} in the pan.':'Add {g} for a minute.');sec=q?60:0;}}
+    if(o)out.push([o[0].toUpperCase()+o.slice(1),sec||0]);
+  });
+  if(n>1)out.push(['Split it in two. Cool tomorrow’s half quickly and get it in the fridge within an hour.',0]);
+  return out;
+}
+const slotsOf=d=>{const o={b:0,l:10,d:30};let k=0;return d.items.map((it,i)=>({it,i,o:it.w?o[it.w]+1:it.slot==='s'?(k++?40:20):o[it.slot]})).sort((a,b)=>a.o-b.o);};
+const lab=it=>it.w?'With '+SLOTN[it.w].toLowerCase():SLOTN[it.slot];
+
+/* ---------- freezer: raw meat for day 4 onwards ---------- */
+const FROM=3;
+function frozenOn(i){const d=M().plan?.days[i];if(!d||i<FROM)return[];const o={};d.items.forEach(it=>{if(it.left||it.ate)return;for(const id in it.a)if(ING[id].raw)o[id]=(o[id]||0)+it.a[id]*portions(i,it);});return Object.entries(o);}
+/* thick meat needs about a day in the fridge, thin steak and salmon a night. Use it within a day of thawing (gov.uk). Dinner is taken as 6pm, lunch as 12pm */
+const THAW={steak:12,salmon:12},thawH=id=>THAW[id]||24;
+const isFrozen=(i,id)=>!!ING[id].raw&&(i>=FROM||stock(id)>40);
+const thawAt=(slot,id)=>thawH(id)===12?'before bed':slot==='l'?'by 12pm':'by 6pm';
+function thawing(i){const d=M().plan?.days[i],o=[];if(d)d.items.forEach(it=>{if(it.left||it.ate)return;for(const id in it.a)if(isFrozen(i,id))o.push({id,g:it.a[id]*portions(i,it),slot:it.slot});});return o;}
+const defrost=i=>M().thaw[M().plan?.days[i]?.date]?[]:thawing(i+1);
+const thawTxt=l=>l.map(x=>`${cap(amt(x.id,x.g))} for tomorrow’s ${SLOTN[x.slot].toLowerCase()}, ${thawAt(x.slot,x.id)}`).join('. ');
+function thawed(k){change('It’ll be ready for tomorrow',()=>{M().thaw[k]=1;});}
+const NUKE=()=>M().kit.includes('micro')?' Forgot? Defrost it in the microwave and cook it straight away.':'';
+/* on every recipe with raw meat */
+function thawRow(i,it,n){const ids=Object.keys(it.a).filter(id=>ING[id].raw);if(!ids.length)return'';const id=ids[0],fz=i!=null&&isFrozen(i,id),d=i!=null?addDays(M().plan.days[i].date,-1):null,day=d?(d===todayISO()?'today':fmtDate(d,{weekday:'long'})):'the day before',w=`${day} ${thawAt(it.slot,id)}`;
+  if(d&&d<todayISO())return !M().kit.includes('micro')?'':card(row({lead:`<span class="lead">${ic('snow')}</span>`,t:'Still in the freezer?',s:'Use the microwave’s defrost setting, then cook it straight away'}));
+  return card(row({lead:`<span class="lead">${ic('snow')}</span>`,t:fz?`Freezer to fridge ${w}`:`In the freezer? Fridge ${w}`,s:`${thawH(id)} hours in the fridge, never out on the side. Cook within a day of it thawing.${NUKE()}`}));}
+
+/* ---------- shopping list ---------- */
+function shopping(){const p=M().plan,o={},fz={},x=new Set();
+  p.days.forEach((d,i)=>d.items.forEach(it=>{for(const id in it.a)if(!ING[id].out){o[id]=(o[id]||0)+it.a[id];}
+    if(!it.left)RECIPES[it.r].x.forEach(s=>x.add(s));}));
+  p.days.forEach((d,i)=>frozenOn(i).forEach(([id,g])=>fz[id]=(fz[id]||0)+g));
+  for(const id in o){const g=have(id)?0:o[id]-stock(id);if(g<1)delete o[id];else o[id]=g;}return{o,fz,x:[...x].filter(k=>!have('@'+k)).sort()};}
+function buy(id,g){const x=ING[id];
+  if(x.pk){const n=packs(id,g),w=x.pk[1];return n===1?`1 ${w}`:/^(box|pack) of/.test(w)?`${n} × ${w}`:`${n} ${w==='loaf'?'loaves':w==='box'?'boxes':w+(w==='whole'?'':'s')}`;}
+  return x.u?String(packs(id,g)):`${nf(g)} g`;}
+/* what this plan uses out of the packs, and what's left for the next one */
+const qty=(id,g)=>{const x=ING[id];return x.u&&x.pk?HALF(Math.max(.5,Math.round(g/x.u*2)/2)):g>=1000?`${+(g/1000).toFixed(1)} ${x.ml?'litres':'kg'}`:`${nf(Math.round(g/5)*5||5)} ${x.ml?'ml':'g'}`;};
+const need=(id,g)=>{const x=ING[id];if(!x.pk)return'';const sp=packs(id,g)*x.pk[0]-g;return sp<x.pk[0]*.08||x.u&&sp<x.u*.5?'You’ll use it all':`Use ${qty(id,g)}, ${qty(id,sp)} left over`;};
+/* raw meat left in the pack won't keep until the next shop, so it goes in the freezer too */
+const fzTxt=(id,g,z)=>{const x=ING[id],sp=x.raw?packs(id,g)*x.pk[0]-g:0,q=z+(sp>=40?sp:0);return q>=40?`Freeze ${nf(Math.round(q/5)*5)} g when you get in`:'';};
+const nextShop=()=>addDays(M().plan.days.at(-1).date,1);
+function openShop(){sheet(()=>{const s=shopping(),got=M().got,ids=Object.keys(s.o),left=ids.filter(i=>!got[i]).length,ln=(k,t,sub,v)=>`<button class="row ${got[k]?'gone':''}" role="checkbox" aria-checked="${!!got[k]}" onclick="gotIt('${k}')"><span class="lead ${got[k]?'on':''}">${got[k]?ic('check'):''}</span><span class="l">${t}${sub?`<small>${sub}</small>`:''}</span>${v?`<span class="v">${v}</span>`:''}</button>`;
+  const pd=M().plan.days;return`${head('Shopping list',left?`One shop for ${span(pd[0].date,pd.length)}`:`All done. Next shop ${fmtDate(nextShop(),{weekday:'long'})}`)}
+  <div class="big m">${gbp(cost7())}</div><div class="sub ${bud()?(cost7()<=bud()+.5?'good':'bad'):''}">at the till${bud()?`, ${cost7()<=bud()+.5?'inside':'over'} your £${bud()}`:''}</div>
+  <div style="margin:14px 0 4px">${shopPills(1)}</div>
+  ${tiles([{t:'You’ll eat',v:gbp(used7()),s:M().plan.days.length<7?span(M().plan.start,M().plan.days.length).replace(/(\w{3})\w*day/g,'$1'):'This week'},{t:'Left for next week',v:gbp(Math.max(0,cost7()-used7())),s:'Goes into your next plan'}])}
+  ${card(row({t:'Already got some of this?',s:'Take it off the list',act:'openHave()'}),row({t:'Prices wrong?',s:'Put in what you pay',act:'openPrices()'}))}
+  ${SHOP.map(([g,t])=>{const l=ids.filter(i=>ING[i].g===g).sort((a,b)=>ING[a].n.localeCompare(ING[b].n));return l.length?sec(t,l.map(id=>ln(id,esc(cap(ING[id].n)),[gbp(packCost(id,s.o[id])),need(id,s.o[id]),stock(id)?'Some left from last week':'',fzTxt(id,s.o[id],s.fz[id]||0),ING[id].s||''].filter(Boolean).join('. '),buy(id,s.o[id])))):'';}).join('')}
+  ${s.x.length?sec('Spices and sauces',s.x.map(n=>ln('@'+n,XN[n]||cap(n),gbp(XPRICE[n]||1)+'. Lasts for months'))):''}
+  <button class="pill p w" style="margin-top:18px" onclick="sendList()">Send list</button>`;},{full:true});}
+const CUPB=[...LASTS];
+const haveChips=l=>`<div class="pills wrap" style="margin:0">${l.map(([k,n])=>`<button class="pill s ${have(k)?'on':''}" aria-pressed="${have(k)}" onclick="togHave('${k}')">${n}</button>`).join('')}</div>`;
+const haveBody=(ids,xs)=>`<div class="lab" style="margin:18px 0 10px">Food</div>${haveChips(ids.map(id=>[id,esc(cap(ING[id].n))]))}<div class="lab" style="margin:22px 0 10px">Spices and sauces</div>${haveChips(xs.map(x=>['@'+x,XN[x]||cap(x)]))}`;
+function togHave(k){const h=M().have;if(h[k])delete h[k];else h[k]=1;save();sheets.at(-1).draw();}
+function openHave(){const p=M().plan,ids=Object.keys(planGrams(p.days)).sort((a,b)=>LASTS.has(b)-LASTS.has(a)||ING[a].n.localeCompare(ING[b].n)),xs=[...planX(p.days)].sort();sheet(()=>`${head('What have you got?','Tap anything you’ve got enough of')}${haveBody(ids,xs)}<button class="pill p w" style="margin-top:22px" onclick="closeSheet();sheets.at(-1)?.draw();renderAll()">Done</button>`,{full:true});}
+function openPrices(){const s=shopping(),ids=Object.keys(s.o).sort((a,b)=>ING[a].n.localeCompare(ING[b].n));sheet(`${head('Prices',`${STORES.find(x=>x[0]===M().shop)[1]}, December 2026. Change any that are wrong`)}${M().shop==='lidl'?'<div class="lab" style="margin:0 0 14px">Lidl doesn’t put its prices online, so these are Aldi’s. Which? found the two within 1% of each other.</div>':''}${card(ids.map(id=>inRow(`${esc(cap(ING[id].n))}<small>${ING[id].pk?ING[id].pk[1]+(ING[id].pk[0]>=1000?`, ${ING[id].pk[0]/1000} ${ING[id].ml?'litres':'kg'}`:ING[id].u?'':`, ${ING[id].pk[0]} ${ING[id].ml?'ml':'g'}`):'each'}${isEst(id)&&!M().price?.[id]?'. My estimate':''}</small>`,'pr_'+id,priceOf(id).toFixed(2))))}<button class="pill p w" style="margin-top:18px" onclick="savePrices()">Save</button>`,{full:true});}
+function setShop(s){M().shop=s;useShop(s);save();renderAll();}
+const shopPills=c=>`<div class="pills wrap" style="margin:0">${STORES.map(([k,n])=>`<button class="pill s ${M().shop===k?'on':''}" aria-pressed="${M().shop===k}" onclick="setShop('${k}')">${n}${c?` ${gbp(tillAt(k)).replace(/\.\d+$/,'')}`:''}</button>`).join('')}</div>`;
+function savePrices(){const P={...M().price};Object.keys(ING).forEach(id=>{const e=$('pr_'+id);if(!e)return;const v=num(e.value);if(v>0&&v!==PRICE[id])P[id]=v;else if(v===PRICE[id])delete P[id];});closeSheet();change('Prices saved',()=>{M().price=P;});}
+function gotIt(k){const g=M().got;if(g[k])delete g[k];else g[k]=1;save();renderAll();}
+async function sendList(){const s=shopping(),g=M().got,t=SHOP.map(([k,n])=>{const l=Object.keys(s.o).filter(i=>ING[i].g===k&&!g[i]);return l.length?n+'\n'+l.map(i=>`- ${cap(ING[i].n)}: ${buy(i,s.o[i])}`).join('\n'):'';}).concat(s.x.some(n=>!g['@'+n])?'Spices and sauces\n'+s.x.filter(n=>!g['@'+n]).map(n=>'- '+cap(n)).join('\n'):'').filter(Boolean).join('\n\n');
+  if(navigator.share){try{await navigator.share({text:t});return;}catch(e){if(e.name==='AbortError')return;}}
+  try{await navigator.clipboard.writeText(t);toast('List copied');}catch(e){toast('Couldn’t share it here');}}
+
+/* ---------- log a meal ---------- */
+function eat(i,j){const d=M().plan.days[i],it=d.items[j],on=!it.ate;if(d.date>todayISO()){toast('You can log this on '+fmtDate(d.date,{weekday:'long'}));return;}
+  change(on?`${RECIPES[it.r].n} logged`:'Meal taken off',()=>{const x=M().plan.days[i].items[j],m=roundM(macros(x.a));
+    if(on)putFood(d.date,m);else{const n=foodFor(d.date);if(n)FK.forEach(([k])=>n[k]=Math.max(0,r1((+n[k]||0)-(x.log||m)[k])));}
+    x.ate=on;if(on)x.log=m;else delete x.log;});}
+
+/* ---------- screens ---------- */
+let MD=null;                                       // day being looked at
+const mealIdx=()=>{const ds=M().plan.days,t=todayISO();let i=ds.findIndex(d=>d.date===(MD||t));return i<0?(t<ds[0].date?0:ds.length-1):i;};
+const itemTxt=it=>{const m=macros(it.a);return`${nf(m.calories)} kcal · ${nf(m.protein)} g protein`;};
+const pic=(r,c='')=>FOODPIC[r.id]||FOODPIC[r.k]?`<img class="fp ${c}" src="food/${FOODPIC[r.id]?r.id:r.k}.jpg" alt="" loading="lazy" onerror="this.remove()">`:c?'':`<span class="fp fp0">${ic(r.out?'pin':'food')}</span>`;
+function mealRows(i,only){const d=M().plan.days[i];return slotsOf(d).filter(x=>!only||only(x.it)).map(({it,i:j})=>{const r=RECIPES[it.r];
+  return`<div class="row meal ${it.ate?'gone':''}"><button class="mb" onclick="openRecipe(${i},${j})">${pic(r)}<span class="l"><small>${lab(it)}${r.out?'':` · ${it.left?'leftovers':r.t+' min'}`}</small>${esc(r.n)}<small>${itemTxt(it)}</small></span></button><button class="lead ${it.ate?'on':''}" role="checkbox" aria-checked="${it.ate}" aria-label="Ate ${lab(it).toLowerCase()}" onclick="eat(${i},${j})">${it.ate?ic('check'):''}</button></div>`;}).join('');}
+PAGES.meals=()=>{
+  const m=M(),p=app.profile,t=todayISO(),top=`<div class="top">${back()}<span class="date">Meals</span>${m.plan?`<button class="round" onclick="openWeekList()" aria-label="Whole week">${ic('cal')}</button>`:'<span style="width:44px"></span>'}</div>`;
+  if(!m.plan)return`${top}<div class="card hero"><div class="big t">Plan your week</div><div class="sub">${nf(p.calories)} kcal and ${p.protein} g protein a day</div></div><button class="pill p w main" onclick="openPicks()">Start</button>`;
+  const i=mealIdx(),d=m.plan.days[i],x=dayT(d),ate=addM([...d.items.filter(q=>q.ate).map(q=>macros(q.a)),d.off||macros({})]),dr=drift(d),ok=hits(d),good=(k)=>inRange(k,x[k])?'good':'',df=defrost(i),s=shopping(),left=Object.keys(s.o).filter(k=>!m.got[k]).length;
+  const end=m.plan.days.at(-1).date,over=t>end,nx=nextShop();
+  return`${top}
+  <div class="card hero"><div class="lab" style="font-size:15px">${d.date===t?'Today':fmtDate(d.date,{weekday:'long',day:'numeric',month:'long'})}</div><div class="big m">${cu(Math.round(x.calories))}<span class="u">kcal</span></div><div class="sub ${ok?'good':''}">${nf(x.protein)} g protein${ok?', all goals hit':` of ${p.protein} g`}</div>${tube(pct(ate.calories,x.calories))}</div>
+  ${over?`<button class="pill p w main" onclick="openPicks()">${t===nx?'Shop day. ':''}Plan next week</button>`:m.plan.goal!==goalKey()&&m.plan.days.some(fresh)?`<button class="pill p w main" onclick="refit()">Match my new goals</button>`:`<button class="pill p w main" onclick="openShop()">${ic('cart')}Shopping list${left?` · ${left}`:''}</button>`}
+  <div class="card pad"><div class="week">${m.plan.days.map((q,k)=>{const done=q.items.every(z=>z.ate);return`<button onclick="MD='${q.date}';draw()" aria-label="${fmtDate(q.date)}" aria-pressed="${k===i}"><i class="${k===i?'now':done?'g':''}">${done&&k!==i?ic('check'):+q.date.slice(8)}</i>${fmtDate(q.date,{weekday:'narrow'})}</button>`;}).join('')}</div></div>
+  ${Math.abs(dr)>=100?`<div class="card"><div class="next"><div><div class="lab">Not in the plan</div><h2>${dr>0?`${nf(dr)} kcal extra`:`${nf(-dr)} kcal less`}</h2></div><button class="pill" onclick="fixToday(${i})">Fix today</button></div></div>`:''}
+  <div class="card">${mealRows(i)}${df.length?`<button class="row" onclick="thawed('${d.date}')"><span class="lead">${ic('snow')}</span><span class="l">Freezer to fridge<small>${esc(thawTxt(df))}. Never out on the side.</small></span><span class="v">Done?</span></button>`:''}</div>
+  <div class="card">${row({lead:`<span class="lead">${ic('cart')}</span>`,t:`Next shop ${nx===t?'today':nx===addDays(t,1)?'tomorrow':nx<t?'due':fmtDate(nx,{weekday:'long'})}`,s:left?'First, get this list in one go':'You’ve got everything until then',act:over||!left&&nx===addDays(t,1)?'openPicks()':'openShop()'})}</div>
+  ${three([['shuffle','Shuffle','shuffle()'],['edit','New plan','openPicks()'],['book','Recipes',"go('book')"]])}
+  ${tiles([{t:'Protein',v:`<b>${nf(x.protein)}</b> of ${p.protein} g`,c:good('protein')},{t:'Carbs',v:`<b>${nf(x.carbs)}</b> of ${p.carbs} g`,c:good('carbs')},{t:'Fat',v:`<b>${nf(x.fats)}</b> of ${p.fats} g`,c:good('fats')},{t:'Food shop',v:`<b>${gbp(cost7())}</b>${m.budget?` of £${bud()}`:''}`,c:m.budget?(cost7()<=bud()+.5?'good':'bad'):'',act:'openShop()'}])}`;
+};
+function openWeekList(){sheet(()=>head(M().plan.days.length<7?'Your plan':'Your week')+M().plan.days.map((d,i)=>{const x=dayT(d);return sec(`${fmtDate(d.date,{weekday:'long'})} · ${nf(x.calories)} kcal · ${nf(x.protein)} g protein`,slotsOf(d).filter(z=>z.it.slot!=='s').map(({it,i:j})=>row({lead:pic(RECIPES[it.r]),t:esc(RECIPES[it.r].n),s:SLOTN[it.slot]+(it.left?', leftovers':''),act:`openRecipe(${i},${j})`})));}).join(''),{full:true});}
+
+/* ---------- a recipe. Amounts are for everything you cook in one go ---------- */
+let RC=null;
+const taste=r=>{const v=M().like[r.id]||0;return`<div class="tst"><button class="round ${v===1?'on':''}" aria-pressed="${v===1}" aria-label="Love it" onclick="rate('${r.id}',1)">${ic('heart')}</button><button class="round ${v===-1?'on':''}" aria-pressed="${v===-1}" aria-label="Never again" onclick="rate('${r.id}',-1)">${ic('ban')}</button></div>`;};
+function rate(id,v){const l=M().like,on=l[id]===v;if(on)delete l[id];else l[id]=v;save();renderAll();toast(on?'Back to normal':v>0?'You’ll see it more often':'You won’t get it in a new plan');}
+function recipeTop(r,it,n,sub){const m=macros(it.a);return`${pic(r,'big1')}${head(esc(r.n),sub)}
+  <div class="kc"><div><div class="big m">${nf(m.calories)}<span class="u">kcal</span></div><div class="sub">${nf(m.protein)} g protein · ${nf(m.carbs)} g carbs · ${nf(m.fats)} g fat</div></div>${r.out?'':taste(r)}</div>`;}
+function recipeBody(r,it,n){const ids=Object.keys(it.a);return`${r.kit.length?`<div class="pills wrap" style="margin-top:14px">${r.kit.map(k=>`<span class="tag">${KIT.find(z=>z[0]===k)[1]}</span>`).join('')}</div>`:''}
+  ${tiles([{t:'A portion',v:gbp(plateCost(it.a,r,n))},{t:'Buying it all new',v:gbp(allNew(it.a,r,n)),s:'Full packs'}])}
+  ${sec(n>1?'Ingredients for 2 portions':'Ingredients',ids.map(id=>row({t:esc(cap(amt(id,it.a[id]*n))),v:hint(id,it.a[id]*n)})),r.x.length?row({t:esc(cap(listOf(r.x))),s:'From the cupboard'}):'')}
+  ${sec('Method',stepsFor(it,n).map(([t,s],k)=>`<div class="row meal"><span class="lead">${k+1}</span><span class="l step1">${esc(t)}${s?`<small>${minTxt(s)}</small>`:''}</span></div>`))}`;}
+const minTxt=s=>s<60?s+' sec':plural(Math.round(s/60),'minute');
+function openRecipe(i,j){RC={i,j};
+  sheet(()=>{const d=M().plan?.days[RC.i],it=d?.items[RC.j];if(!it)return head('Recipe')+'<div class="empty">This meal has changed</div>';const r=RECIPES[it.r],n=portions(RC.i,it);
+  if(r.out)return`${recipeTop(r,it,1,lab(it)+' · a rough guess')}${actions(it)}`;
+  if(it.left)return`${recipeTop(r,it,1,'Leftovers from last night')}${card(row({lead:'<span class="lead">1</span>',t:`Heat it until steaming hot all the way through${r.k==='tunapasta'?', or have it cold':''}.`}),row({lead:'<span class="lead">2</span>',t:'Eat it today and only reheat it once.'}))}${actions(it)}`;
+  return`${recipeTop(r,it,n,`${lab(it)} · ${r.t} min${n>1?' · makes 2':''}`)}
+  <button class="pill p w" style="margin-top:18px" onclick="openCook()">${ic('pot')}Start cooking</button>${thawRow(RC.i,it,n)}${recipeBody(r,it,n)}${actions(it)}`;},{full:true,onClose:()=>{}});}
+const actions=it=>`<div class="pills" style="margin-top:20px">${it.ate?'':`<button class="pill" style="min-height:58px;flex:.6" onclick="openSwap(${RC.i},${RC.j})">Change</button>`}<button class="pill" style="min-height:58px" onclick="eatHere()">${it.ate?'Take off':'I ate this'}</button></div>`;
+function eatHere(){const{i,j}=RC;if(M().plan.days[i].date<=todayISO())closeAll();eat(i,j);}
+
+/* ---------- cooking: one step at a time, screen stays on ---------- */
+let CK=null,lockW=null,ckInt=null;const CT=[];
+const stayOn=()=>navigator.wakeLock?.request('screen').then(w=>{if(CK)lockW=w;else w.release();}).catch(()=>{});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&CK)stayOn();});
+function openCook(){const it=M().plan.days[RC.i].items[RC.j],r=RECIPES[it.r],n=portions(RC.i,it);CK={r,n,it,i:RC.i,j:RC.j,k:-1,st:stepsFor(it,n),got:new Set()};stayOn();
+  sheet(()=>{if(!CK)return'';const{k,st}=CK,ids=Object.keys(it.a);
+    const top=`${head(k<0?'Get everything out':`Step ${k+1} of ${st.length}`,esc(r.n))}${bar((k+1)/st.length*100)}<div id="ckT">${timers()}</div>`;
+    if(k<0)return`${top}${card([...ids.map(id=>[id,cap(amt(id,it.a[id]*n)),hint(id,it.a[id]*n)]),...r.x.map(x=>['@'+x,cap(x),''])].map(([id,t,h])=>`<button class="row ${CK.got.has(id)?'gone':''}" role="checkbox" aria-checked="${CK.got.has(id)}" onclick="ckGot('${id}')"><span class="lead ${CK.got.has(id)?'on':''}">${CK.got.has(id)?ic('check'):''}</span><span class="l">${esc(t)}</span><span class="v">${h}</span></button>`))}${ckNav('Start')}`;
+    const[t,s]=st[k],on=CT.some(x=>x.key===r.id+k);
+    return`${top}<div class="ckt" aria-live="polite">${esc(t)}</div>${s?`<button class="pill w ${on?'':'p'}" ${on?'disabled':''} onclick="ckTimer(${s})">${on?'Timer running':'Start '+minTxt(s)}</button>`:''}${ckNav(k===st.length-1?'Done':'Next')}`;},
+  {full:true,lock:true,onClose:()=>{CK=null;lockW?.release().catch(()=>{});lockW=null;}});}
+const ckNav=t=>`<div class="ckn">${CK.k>=0?`<button class="pill" style="flex:.5" onclick="ckGo(-1)">Back</button>`:''}<button class="pill ${CK.k<0||!CK.st[CK.k][1]||CT.some(x=>x.key===CK.r.id+CK.k)?'p':''}" onclick="ckGo(1)">${t}</button></div>`;
+function ckGot(id){CK.got.has(id)?CK.got.delete(id):CK.got.add(id);sheets.at(-1).draw();}
+function ckGo(d){if(CK.k+d>=CK.st.length){const{i,j}=CK,can=M().plan.days[i].date<=todayISO()&&!M().plan.days[i].items[j].ate;closeAll();if(can)ask('Log it as eaten?','I ate it',()=>eat(i,j));else toast('Nice one');return;}CK.k+=d;const s=sheets.at(-1);s.draw();s.el.querySelector('.sbody').scrollTop=0;}
+/* more than one can run, so pasta can boil while you fry */
+const timers=()=>CT.map((x,q)=>{const l=Math.max(0,Math.round((x.end-Date.now())/1000));return`<div class="ctm ${l?'':'end'}"><span>${esc(x.n)}</span><b>${l?mmss(l):'Time’s up'}</b><button class="close" onclick="CT.splice(${q},1);ckDraw(1)" aria-label="Stop timer">${ic('x')}</button></div>`;}).join('');
+function ckDraw(all){if(all&&CK)return sheets.at(-1)?.draw();const e=$('ckT');if(e)e.innerHTML=timers();}
+function ckTimer(s){CT.push({key:CK.r.id+CK.k,n:`Step ${CK.k+1}`,end:Date.now()+s*1000});try{actx=actx||new(window.AudioContext||window.webkitAudioContext)();actx.resume?.();}catch(e){}clearInterval(ckInt);ckInt=setInterval(ckTick,500);ckDraw(1);}
+function ckTick(){CT.forEach(x=>{if(!x.rang&&x.end<=Date.now()){x.rang=true;beep();if(!CK)toast(`${x.n}: time’s up`);}});for(let i=CT.length-1;i>=0;i--)if(!CK&&CT[i].rang)CT.splice(i,1);if(!CT.length)clearInterval(ckInt);ckDraw();}
+
+/* ---------- change one meal, the rest of that day adjusts ---------- */
+const shopped=()=>{const o=Object.keys(shopping().o),g=M().got;return o.length?o.filter(k=>g[k]).length>=o.length*.6:!!M().plan;};
+function spare(i,j){const p=M().plan,m=M(),me=p.days[i].items[j],o={},all=planGrams(p.days),rest=planGrams(p.days.map((d,k)=>({items:d.items.filter(x=>x!==me&&!(x.left&&k===i+1&&me.slot==='d'))})));
+  for(const id in ING){const x=ING[id];if(have(id)){o[id]=1e6;continue;}const b=m.got[id]&&all[id]?packs(id,Math.max(1,all[id]-stock(id)))*(x.pk?.[0]||x.u||0):0;o[id]=b+stock(id)-(rest[id]||0);}return o;}
+/* what you'd still have to buy to cook this instead */
+const lacks=(r,sp)=>{const n=newItem(r.sl[0],r,{});return Object.keys(n.a).filter(id=>sp[id]<n.a[id]*.85);};
+let SW=null;
+function openSwap(i,j){const d=M().plan.days[i],it=d.items[j],here=new Set(d.items.map(x=>x.r));let l=options(it.slot,2).filter(r=>r.t<=TMAX[Math.max(d.t,1)]&&(!here.has(r.id)||it.left&&r.id!==it.r));
+  const cur=RECIPES[it.r],week=new Set(M().plan.days.flatMap(x=>x.items.map(z=>z.r))),like=M().like;
+  l.sort((a,b)=>(like[b.id]||0)-(like[a.id]||0)||(week.has(a.id)-week.has(b.id))||a.t-b.t);
+  const sp=shopped()&&!RECIPES[it.r].out?spare(i,j):null,lk={};if(sp)l.forEach(r=>lk[r.id]=lacks(r,sp));
+  /* a mix of mains, not eight chicken dishes in a row */
+  const out=[],c={};while(l.length&&out.length<14){l.sort((a,b)=>(sp?lk[a.id].length-lk[b.id].length:0)||(c[a.p]||0)-(c[b.p]||0));const r=l.shift();c[r.p]=(c[r.p]||0)+1;out.push(r);}
+  SW={i,j,l:out};const main=it.slot==='l'||it.slot==='d';
+  sheet(`${head('Change',esc(cur.n))}<div class="pills wrap" style="margin:0 0 4px">${main?[[1,'Light meal out'],[2,'Meal out'],[3,'Big meal out']].map(([k,n])=>`<button class="pill s" onclick="putMeal(${i},${j},'out${k}')">${n}</button>`).join(''):''}${d.items.filter(x=>!x.ate).length>1?`<button class="pill s" onclick="skipMeal()">Skip it</button>`:''}</div>
+  ${out.length?`<div class="fgrid">${out.map(r=>fcard(r,`putMeal(${i},${j},'${r.id}')`,sp&&(lk[r.id].length?`Buy ${listOf(lk[r.id].slice(0,3).map(x=>ING[x].n))}${lk[r.id].length>3?' and more':''}`:'<span class="good">You’ve got it all</span>'))).join('')}</div>`:'<div class="empty">Nothing else fits what you picked</div>'}`,{full:true});}
+const baseA=r=>{const it=newItem(r.sl[0]||'d',r,{});return it.a;};
+const fcard=(r,act,tag)=>`<button class="fc" onclick="${act}">${pic(r)}<b>${esc(r.n)}</b><small>${r.t} min · ${tag||gbp(plateCost(baseA(r),r))+' a portion'}${M().like[r.id]===1?' · loved':''}</small></button>`;
+function putMeal(i,j,id){const r=RECIPES[id];closeAll();change(`${r.n} it is`,()=>{const d=M().plan.days[i],w=d.items[j].w;d.items[j]=newItem(d.items[j].slot,r,{});if(w)d.items[j].w=w;resettle(i);});}
+function skipMeal(){const{i,j}=SW;closeAll();change('Skipped. The rest of the day covers it',()=>{const d=M().plan.days[i],o=d.items[j],s=o.slot;d.items=d.items.filter((x,k)=>k!==j&&(x.w!==s||x.ate));if(!o.w)d.n=Math.max(2,d.n-1);resettle(i);});}
+
+/* ---------- recipe book ---------- */
+let BQ='',BF='d';
+const BFS=[['d','Dinner'],['l','Lunch'],['b','Breakfast'],['s','Snacks'],['like','Loved'],['fast','15 min']];
+function bookList(){const no=banned(),q=BQ.trim().toLowerCase().split(/\s+/).filter(Boolean),L=M().like;
+  return Object.values(RECIPES).filter(r=>!r.out&&!r.i.some(x=>no.has(x.id)&&!r.opt.includes(x.id))&&!r.x.some(x=>no.has('@'+x))&&r.kit.every(k=>M().kit.includes(k))&&(q.length?q.every(w=>(r.n+' '+r.i.map(x=>ING[x.id].n).join(' ')).toLowerCase().includes(w)):BF==='like'?L[r.id]===1:BF==='fast'?r.t<=15&&/[ld]/.test(r.sl):r.sl.includes(BF)))
+    .map((r,i,a)=>[r,a.slice(0,i).filter(x=>x.k===r.k).length]).sort((a,b)=>(L[b[0].id]||0)-(L[a[0].id]||0)||a[1]-b[1]).map(x=>x[0]);}
+const bookGrid=()=>{const l=bookList();return l.length?`<div class="fgrid">${l.map(r=>fcard(r,`openPeek('${r.id}')`)).join('')}</div>`:`<div class="empty">${BF==='like'&&!BQ?'Tap the heart on a recipe to keep it here':'No recipes found'}</div>`;};
+PAGES.book=()=>`<div class="top"><button class="round" onclick="go('meals')" aria-label="Back">${ic('left')}</button><span class="date">Recipes</span><span style="width:44px"></span></div>
+  <input class="txt g" id="bq" type="search" placeholder="Search a meal or an ingredient" aria-label="Search recipes" value="${esc(BQ)}" autocomplete="off">
+  <div class="scrl">${BFS.map(([k,n])=>`<button class="pill s ${BF===k?'on':''}" aria-pressed="${BF===k}" onclick="BF='${k}';BQ='';draw()">${n}</button>`).join('')}</div><div id="bg1">${bookGrid()}</div>`;
+PAGES.book.after=a=>{a.querySelector('#bq').oninput=e=>{BQ=e.target.value;$('bg1').innerHTML=bookGrid();};const c=a.querySelector('.scrl'),o=c.querySelector('.on');c.scrollLeft=o.offsetLeft+o.offsetWidth-c.clientWidth+60;};
+let PK=null;
+function openPeek(id){const r=RECIPES[id];PK={id,it:newItem(r.sl[0],r,{})};sheet(()=>`${recipeTop(r,PK.it,1,`${r.sl.split('').map(x=>SLOTN[x]).join(' or ')} · ${r.t} min`)}${M().plan?`<button class="pill p w" style="margin-top:18px" onclick="openPut()">Put it in my week</button>`:''}${thawRow(null,PK.it,1)}${recipeBody(r,PK.it,1)}`,{full:true});}
+function openPut(){const r=RECIPES[PK.id],p=M().plan;sheet(head('Which day?',esc(r.n))+(card(p.days.flatMap((d,i)=>d.date<todayISO()?[]:[...r.sl].flatMap(s=>{const j=d.items.findIndex(x=>x.slot===s&&!x.ate&&!x.w);return j<0?[]:[row({t:`${nice(d.date)}${r.sl.length>1?', '+SLOTN[s].toLowerCase():''}`,s:'Instead of '+esc(RECIPES[d.items[j].r].n.toLowerCase()),act:`putMeal(${i},${j},'${r.id}')`})];})))||''));}
+
+/* ---------- picking the week ---------- */
+let WZ=null;
+const BUDGETS=[50,60,80,100,0];
+/* carbs fill whatever calories protein and fat leave */
+const split=(cal,pro)=>{const p=app.profile;if(cal===+p.calories&&pro===+p.protein)return{carbs:+p.carbs,fats:+p.fats};let f=cal===+p.calories?+p.fats||75:cal*.25/9,c=(cal-pro*4-f*9)/4;if(c<60){f=Math.max(40,(cal-pro*4-240)/9);c=(cal-pro*4-f*9)/4;}return{carbs:Math.max(30,Math.round(c/5)*5),fats:Math.round(f)};};
+function wzSplit(){const o=split(WZ.cal,WZ.pro);$('gC').textContent=o.carbs;$('gF').textContent=o.fats;}
+/* a plan runs up to the day before your next shop day, so one shop covers all of it */
+const toShop=d=>{return(M().shopDay-dowOf(d)+7)%7||7;},dayPick=toShop;
+function setShopDay(k){M().shopDay=k;save();WZ.days=dayPick(WZ.start);sheets.at(-1).draw();}
+function setStart(d){WZ.start=d;WZ.days=dayPick(d);sheets.at(-1).draw();}
+const segB=(l,cur,f,st='')=>`<div class="seg" style="${st}">${l.map(([v,n])=>`<button class="${cur===v?'on':''}" aria-pressed="${cur===v}" onclick="${f(v)}">${n}</button>`).join('')}</div>`;
+const whenBody=()=>{const t=todayISO(),wd=a=>fmtDate(a,{weekday:'short'}),run=a=>[0,1,2,3,4,5,6].map(k=>addDays(a,k)),h=x=>`<div class="lab" style="margin:16px 0 10px">${x}</div>`,far=WZ.start>addDays(t,6);
+  return`${h('Weekly shop day')}${segB([0,1,2,3,4,5,6].map(k=>[k,wd(addDays('2027-01-04',k))]),M().shopDay,k=>`setShopDay(${k})`)}${h('Plan from')}${segB(run(far?WZ.start:t).map(d=>[d,wd(d)]),WZ.start,d=>`setStart('${d}')`)}${h('Until')}${segB(run(WZ.start).map((d,k)=>[k+1,wd(d)]),WZ.days,n=>`setUntil(${n})`)}<div class="whn">${span(WZ.start,WZ.days)}<small>${plural(WZ.days,'day')}, one shop</small></div>`;};
+function setUntil(n){WZ.days=n;sheets.at(-1).draw();}
+function openPicks(first){const sm=M().used&&first!==true;WZ={step:0,one:false,left:surplus(),start:null,cal:+app.profile.calories,pro:+app.profile.protein};const h=new Date().getHours(),t=todayISO();WZ.start=h>=15?addDays(t,1):t;const pl=M().plan;if(pl&&pl.days.at(-1).date>=t&&pl.days.at(-1).date<=addDays(t,2))WZ.start=addDays(pl.days.at(-1).date,1);WZ.use=new Set(Object.keys(WZ.left));WZ.days=dayPick(WZ.start);closeAll();if(sm)openNew();else wizard();}
+const names=(k)=>{const m=M(),l=PICK[k].filter(x=>m.picks[k].includes(x[0])).map(x=>x[1]);return l.length>3?`${l.slice(0,3).join(', ')} and ${l.length-3} more`:listOf(l)||'None';};
+function openNew(){sheet(()=>{const m=M(),odd=Object.values(m.week).filter(w=>(w.t??1)!==1||(w.s??1)!==1||w.n).length,L=Object.keys(WZ.left);
+  return`${head('New plan')}${whenBody()}${card(row({t:'Goals',s:`${nf(WZ.cal)} kcal, ${WZ.pro} g protein${m.budget?`, £${shopBudget(m.budget,WZ.days)}`:''}`,act:'wzOne(0)'}),row({t:'Mains and carbs',s:names('p')+'. '+names('c'),act:'wzOne(1)'}),row({t:'Veg and snacks',s:names('v')+'. '+names('b'),act:'wzOne(2)'}),row({t:'Your week',s:`${m.n} meals a day${odd?`, ${plural(odd,'day')} changed`:''}`,act:'wzOne(3)'}),row({t:'Kitchen',s:m.avoid.length?'No '+listOf(m.avoid.map(x=>x.toLowerCase())):`${m.kit.length} things to cook with`,act:'wzOne(4)'}),row({t:'In the cupboard',s:Object.keys(m.have).length?listOf(Object.keys(m.have).slice(0,3).map(k=>k[0]==='@'?(XN[k.slice(1)]||k.slice(1)).toLowerCase():ING[k].n))+(Object.keys(m.have).length>3?` and ${Object.keys(m.have).length-3} more`:''):'Nothing yet',act:'wzOne(5)'}))}
+  ${L.length?`<div class="lab" style="margin:22px 0 10px">Use up from last week</div><div class="pills wrap" style="margin:0">${L.map(id=>`<button class="pill s ${WZ.use.has(id)?'on':''}" aria-pressed="${WZ.use.has(id)}" onclick="WZ.use.has('${id}')?WZ.use.delete('${id}'):WZ.use.add('${id}');sheets.at(-1).draw()">${esc(cap(ING[id].n))}</button>`).join('')}</div>`:''}
+  <button class="pill p w" style="margin-top:22px" onclick="makeWeek()">${WZ.days<7?'Make my plan':'Make my week'}</button>`;},{full:true});}
+function wzOne(k){WZ.step=k;WZ.one=true;wizard();}
+function wizard(){const t=todayISO();
+  sheet(()=>{const m=M(),s=WZ.step,chips=(k,t)=>`<div class="lab" style="margin:18px 0 10px">${t}</div><div class="pills wrap" style="margin:0">${PICK[k].map(([id,n])=>{const on=m.picks[k].includes(id);return`<button class="pill s ${on?'on':''}" aria-pressed="${on}" onclick="togPick('${k}','${id}')">${n}</button>`;}).join('')}</div>`;
+    const seg=(l,cur,f,st='')=>`<div class="seg" style="${st}">${l.map(([v,n])=>`<button class="${cur===v?'on':''}" aria-pressed="${cur===v}" onclick="${f(v)}">${n}</button>`).join('')}</div>`,L=x=>`<div class="lab" style="margin:20px 0 10px">${x}</div>`,kg=weightNow()||70;
+    const body=[()=>{const o=split(WZ.cal,WZ.pro);return`${WZ.one?'':whenBody()+'<div style="height:14px"></div>'}<div class="duo">${stepper('gCal',WZ.cal,'calories a day',50,'0',false)}${stepper('gPro',WZ.pro,'g protein a day',5,'0',false)}</div>
+        ${L('Protein for your weight')}${seg([[1.6,'Enough'],[2,'High'],[2.2,'Max']].map(([x,n])=>[Math.round(x*kg/5)*5,n]).map(([v,n])=>[v,`${n} · ${v} g`]),WZ.pro,v=>`WZ.pro=${v};sheets.at(-1).draw()`)}
+        ${tiles([{t:'Carbs',v:`<b id="gC">${o.carbs}</b> g`},{t:'Fat',v:`<b id="gF">${o.fats}</b> g`}])}
+        ${L('Where you shop')}${shopPills()}
+        ${L('Budget for this shop')}${seg(BUDGETS.map(b=>[b,b?'£'+shopBudget(b,WZ.days):'Any']),m.budget,v=>`M().budget=${v};save();sheets.at(-1).draw()`)}
+        ${card(row({t:'I’ve got protein powder',on:m.picks.b.includes('whey'),act:"togPick('b','whey')"}))}`;},
+      ()=>chips('p','Meat, fish and more')+chips('c','Carbs'),()=>chips('v','Veg')+chips('b','Breakfast and snacks'),
+      ()=>`${L('Times you eat a day')}${seg([2,3,4,5].map(n=>[n,n]),m.n,n=>`setMeals(${n})`)}
+        <div class="wkh" style="margin-top:20px"><span></span><span class="lab">Time</span><span class="lab">Dinner</span><span class="lab">Meals</span></div>${card(Array.from({length:WZ.days},(_,i)=>{const d=addDays(WZ.start,i),w=wk(d),D=fmtDate(d,{weekday:'long'}),b=(k,on,v,a)=>`<button class="pill s ${on?'on':''}" onclick="cyc('${d}','${k}')" aria-label="${a} on ${D}: ${v}">${v}</button>`;return`<div class="row wkr"><span class="l" aria-label="${D}">${fmtDate(d,{weekday:'short'})}</span>${b('t',w.t!==1,['Busy','Normal','Lots'][w.t],'Time')}${b('s',w.s!==1,SIZES[w.s],'Dinner')}${b('n',w.n!==m.n,w.n,'Meals')}</div>`;}))}`,
+      ()=>kitchenBody(),()=>haveBody(CUPB.slice().sort((a,b)=>ING[a].n.localeCompare(ING[b].n)),Object.keys(XPRICE).sort())][s]();
+    const okP=s<1||m.picks.p.length>0&&m.picks.c.length>0;
+    return`${head(['Your goals','What do you fancy?','And with it?','Your week','Your kitchen','Already in the cupboard?'][s],WZ.one?(s===5?'So you don’t pay for it twice':''):`${s+1} of 6`)}${WZ.one?'':bar((s+1)/6*100)}${body}
+    <div class="pills" style="margin-top:22px">${s&&!WZ.one?`<button class="pill" style="min-height:58px;flex:.5" onclick="wz(-1)">Back</button>`:''}<button class="pill p" style="min-height:58px;font-size:18px" ${okP?'':'disabled'} onclick="${WZ.one?'wzDone()':'wz(1)'}">${WZ.one?'Done':s<5?'Next':WZ.days<7?'Make my plan':'Make my week'}</button></div>`;},
+  {full:true,after:b=>{const f=(id,k)=>{const e=b.querySelector('#'+id);if(e)e.oninput=()=>{const v=num(e.value);if(v>0){WZ[k]=v;wzSplit();}};};f('gCal','cal');f('gPro','pro');}});}
+function setMeals(n){const m=M();m.n=n;for(const k in m.week)delete m.week[k].n;save();sheets.at(-1).draw();}
+function togPick(k,id){const a=M().picks[k],i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();sheets.at(-1).draw();}
+function cyc(d,k){const w={...M().week[dowOf(d)]},v=wk(d)[k];w[k]=k==='n'?(v>=5?2:v+1):(v+1)%3;if(k==='n'&&w.n===M().n)delete w.n;M().week[dowOf(d)]=w;save();sheets.at(-1).draw();}
+const wzTidy=()=>{WZ.cal=Math.min(6000,Math.max(1200,Math.round(WZ.cal)));WZ.pro=Math.min(300,Math.max(40,Math.round(WZ.pro)));};
+function wzDone(){wzTidy();closeSheet();sheets.at(-1)?.draw();}
+function makeWeek(){wzTidy();const{start:st,cal,pro,left,use,days:nd}=WZ;closeAll();change(`One shop covers you until ${fmtDate(addDays(st,nd-1),{weekday:'long'})}`,()=>{const p=app.profile,o=split(cal,pro);if(cal!==+p.calories)app.calAdjustedOn=todayISO();Object.assign(p,{calories:cal,protein:pro,...o});M().stock=Object.fromEntries(Object.entries(left).filter(([k])=>use.has(k)));buildPlan(st,nd);});MD=st;go('meals');}
+function wz(n){wzTidy();WZ.step+=n;if(WZ.step>5)return makeWeek();const s=sheets.at(-1);s.draw();s.el.querySelector('.sbody').scrollTop=0;}
+const kitchenBody=()=>{const m=M(),tg=(l,a,f)=>`<div class="pills wrap" style="margin:0">${l.map(x=>`<button class="pill s ${a.includes(x[0])?'on':''}" aria-pressed="${a.includes(x[0])}" onclick="${f}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
+  return`<div class="lab" style="margin:18px 0 10px">What you’ve got</div>${tg(KIT,m.kit,'togKit')}<div class="lab" style="margin:22px 0 10px">Can’t eat</div>${tg(AVOID.map(a=>[a[0],a[0]]),m.avoid,'togAvoid')}${card(row({t:'Leftovers for lunch',s:'Cook dinner once, eat it twice',on:m.left,act:'M().left=!M().left;save();sheets.at(-1).draw()'}))}`;};
+const tog=(a,x)=>{const i=a.indexOf(x);i<0?a.push(x):a.splice(i,1);save();sheets.at(-1).draw();};
+const togKit=x=>tog(M().kit,x),togAvoid=x=>tog(M().avoid,x);
+
+/* ---------- on Home and Food ---------- */
+function nextMeal(){const p=M().plan,t=todayISO(),i=p?p.days.findIndex(d=>d.date===t):-1;if(i<0)return null;const l=slotsOf(p.days[i]),x=l.find(z=>!z.it.ate);return x?{i,j:x.i,it:x.it}:{i,done:true};}
+function mealsCard(){const m=M(),t=todayISO(),i=m.plan?m.plan.days.findIndex(d=>d.date===t):-1;
+  if(i>=0){MD=null;return`<div class="sec">Today’s meals</div><div class="card">${mealRows(i)}${row({t:'Whole week',act:"MD=null;go('meals')"})}</div>`;}
+  const soon=m.plan&&m.plan.start>t;
+  return`<div class="card"><div class="next"><div><div class="lab">Meals</div><h2>${soon?'Ready to go':'Plan your week'}</h2><div class="lab" style="font-size:15px">${soon?`Starts ${m.plan.start===addDays(t,1)?'tomorrow':fmtDate(m.plan.start,{weekday:'long'})}`:'Meals, recipes and shopping'}</div></div><button class="pill" onclick="${soon?"go('meals')":'openPicks()'}">${soon?'View':'Start'}</button></div></div>`;}
 
 /* =========================================================
    PROGRESS
