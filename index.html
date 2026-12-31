@@ -310,7 +310,7 @@ const LIB={
   // back
   'Lat Pulldown':{m:['back','biceps'],r:[8,12],inc:5,rest:90,cue:'Chest up, pull elbows down to your sides, let it go all the way up for a full stretch.'},
   'Machine Pulldown (Plate-Loaded)':{m:['back','biceps'],r:[8,12],inc:5,rest:90,cue:'Same idea as lat pulldown. Log total plates.'},
-  'Pull-Ups':{m:['back','biceps'],r:[5,10],inc:2.5,rest:120,cue:'Log 0 kg for bodyweight. Full hang at the bottom, no swinging.'},
+  'Pull-Ups':{body:1,m:['back','biceps'],r:[5,10],inc:2.5,rest:120,cue:'Log 0 kg for bodyweight. Full hang at the bottom, no swinging.'},
   'Chest-Supported Row Machine':{m:['back','biceps'],r:[8,12],inc:5,rest:90,cue:'Chest on the pad, drive elbows back, squeeze shoulder blades, slow return.'},
   'Seated Cable Row':{m:['back','biceps'],r:[8,12],inc:5,rest:90,cue:'Sit tall, pull to your belly button, don\'t rock back.'},
   'T-Bar Row':{m:['back','biceps'],r:[8,12],inc:5,rest:90,cue:'Chest-supported if there is one. Log plates.'},
@@ -361,8 +361,34 @@ const LIB={
   // core
   'Ab Crunch Machine':{m:['core'],r:[10,15],inc:5,rest:90,cue:'Curl your ribs towards your hips, don\'t just pull with your arms.'},
   'Cable Crunch':{m:['core'],r:[10,15],inc:5,rest:90,cue:'Kneel, rope by your head, crunch down.'},
-  'Hanging Knee Raise':{m:['core'],r:[10,15],inc:2.5,rest:90,cue:'Log 0 kg. Knees to chest, no swinging.'}
+  'Hanging Knee Raise':{body:1,up:'Keep your legs straight instead of bent.',m:['core'],r:[10,15],inc:2.5,rest:90,cue:'Log 0 kg. Knees to chest, no swinging.'},
+  // calisthenics: body = log added weight only, up = how to make it harder
+  'Push-Ups':{body:1,up:'Put your feet on a bench, or wear a weighted backpack.',m:['chest','triceps','shoulders'],r:[8,20],inc:2.5,rest:90,cue:'Body in one straight line. Too hard? Put your hands on a bench.'},
+  'Feet-Up Push-Ups':{body:1,up:'Put your feet higher, or wear a weighted backpack.',m:['chest','shoulders','triceps'],r:[8,15],inc:2.5,rest:90,cue:'Feet on a bench, hands on the floor. Too hard? Do normal push-ups.'},
+  'Pike Push-Ups':{body:1,up:'Put your feet on a bench.',m:['shoulders','triceps'],r:[6,12],inc:2.5,rest:120,cue:'Hips high, body in an upside-down V. Too hard? Walk your feet further back.'},
+  'Dips':{body:1,m:['triceps','chest'],r:[6,12],inc:2.5,rest:120,cue:'Stop when your upper arms are level with the floor. Too hard? Use the assisted machine or a band.'},
+  'Chin-Ups':{body:1,m:['biceps','back'],r:[5,10],inc:2.5,rest:120,cue:'Palms facing you, hands shoulder width. Too hard? Use the assisted machine or a band.'},
+  'Inverted Row':{body:1,up:'Lower the bar, or put your feet on a bench.',m:['back','biceps'],r:[8,15],inc:2.5,rest:90,cue:'Use the Smith machine bar at waist height. Too hard? Raise the bar.'},
+  'Pistol Squat':{body:1,m:['quads','glutes'],r:[5,10],inc:2,rest:120,cue:'Do both legs. Too hard? Hold on to a post, or sit down to a bench.'},
+  'Walking Lunge':{body:1,up:'Hold two dumbbells and log their total weight.',m:['quads','glutes','hamstrings'],r:[10,20],inc:2,rest:90,cue:'Count reps for one leg.'},
+  'Nordic Curl':{body:1,up:'Lower yourself more slowly.',m:['hamstrings'],r:[3,8],inc:2.5,rest:120,cue:'Heels held under a pad or by a friend, knees on something soft. Too hard? Only do the way down and push back up with your hands.'},
+  'Single-Leg Glute Bridge':{body:1,up:'Put your shoulders on a bench, or hold a plate on your hips.',m:['glutes','hamstrings'],r:[10,20],inc:2.5,rest:90,cue:'Do both legs. Squeeze for a second at the top.'},
+  'Single-Leg Calf Raise':{body:1,up:'Hold a dumbbell.',m:['calves'],r:[10,20],inc:2,rest:90,cue:'Do both legs. Stand on a step and hold on for balance.'}
 };
+
+/* the bodyweight version of an exercise. Left out where there isn't a good one */
+const CALI={};
+[['Chest Press Machine|Smith Machine Bench Press|Dumbbell Bench Press|Bench Press|Pec Deck|Cable Fly','Push-Ups'],
+ ['Incline Chest Press Machine|Smith Machine Incline Press|Incline Dumbbell Press|Incline Bench','Feet-Up Push-Ups'],
+ ['Lat Pulldown|Machine Pulldown (Plate-Loaded)','Pull-Ups'],['Chest-Supported Row Machine|Seated Cable Row|T-Bar Row','Inverted Row'],
+ ['Shoulder Press Machine|Smith Machine Shoulder Press|Seated Dumbbell Shoulder Press','Pike Push-Ups'],
+ ['Cable Triceps Pushdown|Overhead Cable Triceps Extension|Triceps Extension Machine|Dip Machine','Dips'],
+ ['Preacher Curl Machine|Bicep Curl Machine|Cable Curl|Dumbbell Curl|Hammer Curl|Preacher Curl','Chin-Ups'],
+ ['Hack Squat|Pendulum Squat|Smith Machine Squat|Back Squat|Front Squat','Pistol Squat'],['Leg Press|Bulgarian Split Squat','Walking Lunge'],
+ ['Seated Leg Curl|Lying Leg Curl|Hamstring Curl','Nordic Curl'],['Hip Thrust Machine|Smith Machine Hip Thrust','Single-Leg Glute Bridge'],
+ ['Standing Calf Raise Machine|Seated Calf Raise|Calf Press on Leg Press|Calf Raises','Single-Leg Calf Raise'],
+ ['Ab Crunch Machine|Cable Crunch','Hanging Knee Raise']
+].forEach(([n,c])=>n.split('|').forEach(x=>CALI[x]=c));
 
 /* =========================================================
    PROGRAMME — upper/lower, machine-first
@@ -474,7 +500,7 @@ function exDef(name){
   if(old)return{m:old.muscles||[],r:[old.repMin||8,old.repMax||12],inc:old.increment||2.5,rest:old.rest||90,cue:''};
   return{m:[],r:[8,12],inc:2.5,rest:90,cue:''};
 }
-function slotExercise(slot){const sw=app.swaps[slot[0]];return sw&&slot[3].includes(sw)?sw:slot[1];}
+function slotExercise(slot){const sw=app.swaps[slot[0]];return sw&&(slot[3].includes(sw)||[slot[1],...slot[3]].some(x=>CALI[x]===sw))?sw:slot[1];}
 
 /* Sharp pain: which exercises load each sore spot. Cautious on purpose: if it could load it, it's listed. */
 const AREAS={neck:'Neck',shoulder:'Shoulder',arm:'Upper arm',elbow:'Elbow',wrist:'Wrist or hand',chest:'Chest',upback:'Upper back',lowback:'Lower back',stomach:'Stomach',hip:'Hip or groin',fthigh:'Front of thigh',bthigh:'Back of thigh',knee:'Knee',leg:'Lower leg or foot'};
@@ -494,7 +520,10 @@ const LOADS={};
  ['Smith Machine Romanian Deadlift|Romanian Deadlift|Dumbbell Romanian Deadlift','neck shoulder elbow wrist upback lowback hip bthigh'],
  ['Hip Thrust Machine|Smith Machine Hip Thrust','lowback hip bthigh'],['Hip Adduction Machine|Hip Abduction Machine','hip'],
  ['Standing Calf Raise Machine','neck lowback leg'],['Seated Calf Raise|Calf Press on Leg Press|Calf Raises','leg'],
- ['Ab Crunch Machine','neck lowback stomach'],['Cable Crunch','neck elbow wrist lowback stomach'],['Hanging Knee Raise','shoulder elbow wrist lowback stomach hip']
+ ['Ab Crunch Machine','neck lowback stomach'],['Cable Crunch','neck elbow wrist lowback stomach'],['Hanging Knee Raise','shoulder elbow wrist lowback stomach hip'],
+ ['Push-Ups|Feet-Up Push-Ups','neck shoulder arm elbow wrist chest lowback stomach'],['Pike Push-Ups','neck shoulder arm elbow wrist chest upback stomach bthigh'],['Dips','neck shoulder arm elbow wrist chest upback stomach'],['Chin-Ups','neck shoulder arm elbow wrist chest upback stomach'],
+ ['Inverted Row','neck shoulder arm elbow wrist upback lowback stomach'],['Pistol Squat','lowback hip fthigh bthigh knee leg'],['Walking Lunge','lowback hip fthigh bthigh knee leg'],['Nordic Curl','lowback stomach bthigh knee'],
+ ['Single-Leg Glute Bridge','neck lowback hip bthigh knee'],['Single-Leg Calf Raise','leg']
 ].forEach(([n,a])=>n.split('|').forEach(x=>LOADS[x]=a.split(' ')));
 /* exercises that aren't in the library: go by the muscles */
 const M_LOADS={chest:'shoulder arm elbow wrist chest',back:'shoulder arm elbow wrist upback lowback',shoulders:'neck shoulder arm elbow wrist',biceps:'arm elbow wrist',triceps:'arm elbow wrist',quads:'lowback hip fthigh knee leg',hamstrings:'lowback hip bthigh knee',glutes:'lowback hip',adductors:'hip',calves:'leg',core:'neck lowback stomach'};
@@ -534,7 +563,7 @@ function judge(sess,def,plannedSets){
   const [lo,hi]=def.r;
   /* too heavy from the first set, then lighter sets: the lighter weight is the one that counts */
   if(Math.max(...reps)<lo){
-    const from=Math.max(...work.map(l=>l.set)),after=sess.logs.filter(l=>l.weight<W&&l.weight>0&&l.set>from);
+    const from=Math.max(...work.map(l=>l.set)),after=sess.logs.filter(l=>l.weight<W&&(l.weight>0||def.body)&&l.set>from);
     if(after.length)return{...judge({logs:after},def,plannedSets),from:W};
   }
   const enoughSets=work.length>=Math.min(plannedSets||3,2);
@@ -548,34 +577,37 @@ function judge(sess,def,plannedSets){
    Further short means a bigger drop. Null if the set was fine or there's nothing lighter. */
 function lighter(w,r,def){
   const [lo,hi]=def.r;if(!(w>0)||r>=lo)return null;
-  const mid=Math.round((lo+hi)/2),to=w*(1+r/30)/(1+mid/30),steps=Math.max(1,Math.ceil((w-to)/def.inc-1e-6)),W=Math.round((w-steps*def.inc)*100)/100;
-  return W>0?W:null;
+  /* bodyweight moves: he lifts himself plus the added weight */
+  const own=def.body?weightNow():0,mid=Math.round((lo+hi)/2),to=(own+w)*(1+r/30)/(1+mid/30)-own,steps=Math.max(1,Math.ceil((w-to)/def.inc-1e-6)),W=Math.round((w-steps*def.inc)*100)/100;
+  return def.body?Math.max(0,W):W>0?W:null;
 }
+const loadTxt=(w,def)=>w===0&&def.body?'just your bodyweight':`${fmtKg(w)} kg`;
 
 /* Double progression: stay at a weight until you hit the top of the range
    on every set, then go up. A single rough day never drops the weight. */
 function recommend(name,plannedSets){
   const def=exDef(name),[lo,hi]=def.r,past=sessionsFor(name);
+  if(!past.length&&def.body)return{first:true,W:0,repsGoal:null,headline:'Just your bodyweight',text:`First time on this one. Leave the weight at 0 and do ${lo}–${hi} good reps. Only log weight you add.`};
   if(!past.length)return{first:true,W:null,repsGoal:null,headline:'Find your weight',
     text:`First time on this one. Pick a weight you could do about ${hi+2} times, then do ${lo}–${hi} good reps. Today just sets your starting point.`};
   const last=judge(past.at(-1),def,plannedSets);
   const prev=past.length>1?judge(past.at(-2),def,plannedSets):null;
   const lastStr=last.reps.join(', ');
   if(last.status==='top'){
-    if(last.W===0)return{W:0,repsGoal:last.reps.map(()=>hi),headline:'Make it harder',text:`You did ${hi}+ on every set with bodyweight. Add a little weight (belt or dumbbell) or slow the reps right down.`,last};
+    if(last.W===0)return{W:0,repsGoal:last.reps.map(()=>hi),headline:'Make it harder',text:`You did ${hi}+ on every set with bodyweight. ${def.up||'Add a little weight (belt or dumbbell) or slow the reps right down.'}`,last};
     const W=last.W+def.inc;
     return{W,repsGoal:last.reps.map(()=>lo),headline:'Weight goes up',text:`Last time you hit ${hi}+ on every set (${lastStr}). Go up to ${fmtKg(W)} kg. Getting ${lo}+ reps per set is a win.`,last};
   }
-  if(last.from)return{W:last.W,repsGoal:last.reps.map(r=>Math.min(hi,r+1)),headline:'Lighter weight',text:`${fmtKg(last.from)} kg was too heavy last time. Start at ${fmtKg(last.W)} kg and build back up.`,last};
+  if(last.from)return{W:last.W,repsGoal:last.reps.map(r=>Math.min(hi,r+1)),headline:'Lighter weight',text:`${fmtKg(last.from)} kg was too heavy last time. Start at ${loadTxt(last.W,def)} and build back up.`,last};
   const drop=Math.max(...last.reps)<=lo-3?lighter(last.W,Math.max(...last.reps),def):null;
-  if(drop)return{W:drop,repsGoal:last.reps.map(()=>Math.round((lo+hi)/2)),headline:'Lighter weight',text:`You only got ${lastStr} at ${fmtKg(last.W)} kg last time. Drop to ${fmtKg(drop)} kg, get ${lo} or more, and build back up.`,last};
+  if(drop!=null)return{W:drop,repsGoal:last.reps.map(()=>Math.round((lo+hi)/2)),headline:'Lighter weight',text:`You only got ${lastStr} at ${fmtKg(last.W)} kg last time. Drop to ${loadTxt(drop,def)}, get ${lo} or more, and build back up.`,last};
   if(last.status==='short'&&prev&&prev.status==='short'&&prev.W===last.W&&last.W>0){
     const W=Math.max(0,last.W-def.inc);
-    return{W,repsGoal:last.reps.map(()=>hi),headline:'Small reset',text:`Two sessions in a row under ${lo} reps at ${fmtKg(last.W)} kg. Drop one step to ${fmtKg(W)} kg, aim for ${hi}, and build back up. This is normal.`,last};
+    return{W,repsGoal:last.reps.map(()=>hi),headline:'Small reset',text:`Two sessions in a row under ${lo} reps at ${fmtKg(last.W)} kg. Drop one step to ${loadTxt(W,def)}, aim for ${hi}, and build back up. This is normal.`,last};
   }
   const goal=last.reps.map(r=>Math.min(hi,r+1));
-  if(last.status==='short')return{W:last.W,repsGoal:goal,headline:'Same weight',text:`Last time was ${lastStr}. Keep ${fmtKg(last.W)} kg and try to match or beat it. One rep more on any set counts as progress.`,last};
-  return{W:last.W,repsGoal:goal,headline:'Same weight, more reps',text:`Last time: ${lastStr}. Keep ${fmtKg(last.W)} kg and try to add a rep on a set or two. When every set hits ${hi}, the weight goes up.`,last};
+  if(last.status==='short')return{W:last.W,repsGoal:goal,headline:'Same weight',text:`Last time was ${lastStr}. Keep ${last.W||!def.body?fmtKg(last.W)+' kg':'to bodyweight'} and try to match or beat it. One rep more on any set counts as progress.`,last};
+  return{W:last.W,repsGoal:goal,headline:'Same weight, more reps',text:`Last time: ${lastStr}. Keep ${last.W||!def.body?fmtKg(last.W)+' kg':'to bodyweight'} and try to add a rep on a set or two. When every set hits ${hi}, ${last.W||!def.body?'the weight goes up':'make it harder'}.`,last};
 }
 
 /* Compare today with last time */
@@ -752,13 +784,26 @@ const FIGS={
  crunch:{v:'side',base:{H:[102,46],S:[100,62],E:[108,50],W:[104,38],P:[100,112],K:[100,146],A:[70,146],T:[62,146]},props:P_FLOOR,cable:[108,-20],a:{},b:{H:[140,78],S:[126,84],E:[136,70],W:[140,62]},txt:'Kneeling, rope by your head. Curl your ribs down towards your hips.'},
  kneeraise:{v:'side',base:{H:[108,30],S:[100,44],E:[100,18],W:[100,-6],P:[100,94],K:[104,122],A:[100,150],T:[108,152]},props:'<line x1="66" y1="-6" x2="134" y2="-6"/>',a:{},b:{K:[128,88],A:[126,116],T:[134,120]},txt:'Hang still, bring your knees up to your chest, lower slowly.'}
 };
+Object.assign(FIGS,{
+ cali_pushup:{v:'side',base:{H:[44,88],S:[62,98],E:[60,124],W:[60,149],P:[108,118],K:[138,132],A:[168,146],T:[174,150]},props:P_FLOOR,a:{},b:{H:[42,130],S:[62,134],E:[86,126],P:[110,139],K:[140,143]},txt:'Lower your chest almost to the floor in one straight line, then push back up.'},
+ cali_feetup:{v:'side',base:{H:[42,96],S:[60,102],E:[58,126],W:[58,149],P:[108,106],K:[138,108],A:[168,110],T:[176,104]},props:P_FLOOR+'<line x1="152" y1="117" x2="190" y2="117"/><line x1="171" y1="117" x2="171" y2="150"/>',a:{},b:{H:[38,138],S:[58,136],E:[82,130],P:[108,126],K:[138,118]},txt:'Feet up on a bench. Lower your chest almost to the floor, then push back up.'},
+ cali_pike:{v:'side',base:{H:[64,122],S:[78,106],E:[68,128],W:[58,149],P:[112,68],K:[128,108],A:[144,146],T:[136,150]},props:P_FLOOR,a:{},b:{H:[46,140],S:[64,130],E:[84,136],P:[104,84],K:[125,114]},txt:'Hips high. Bend your elbows to lower the top of your head towards the floor, then push back up.'},
+ cali_dips:{v:'side',base:{H:[94,24],S:[90,42],E:[86,66],W:[88,90],P:[90,92],K:[96,120],A:[74,136],T:[66,132]},props:'<line x1="58" y1="92" x2="122" y2="92"/><line x1="116" y1="92" x2="116" y2="151"/><line x1="96" y1="151" x2="136" y2="151"/>',a:{},b:{H:[108,52],S:[98,68],E:[68,70],P:[88,114],K:[98,140],A:[74,148],T:[66,142]},txt:'Start with straight arms. Bend your elbows to lower yourself, then push back up.'},
+ cali_chin:{...FIGS.pullup,txt:'Palms facing you. Hang with straight arms, then pull your chin over the bar.'},
+ cali_invrow:{v:'side',base:{H:[54,106],S:[72,113],E:[76,91],W:[80,70],P:[116,127],K:[144,137],A:[172,148],T:[174,138]},props:P_FLOOR+'<line x1="80" y1="70" x2="80" y2="30"/><line x1="66" y1="70" x2="94" y2="70"/>',a:{},b:{H:[62,72],S:[78,82],E:[100,90],P:[120,108],K:[146,128]},txt:'Hang under the bar with your body straight. Pull your chest up to the bar, lower slowly.'},
+ cali_pistol:{...FIGS.squat,txt:'Stand on one leg with the other out in front. Sit down as low as you can, then stand back up.'},
+ cali_lunge:{v:'side',base:STAND,props:P_FLOOR,a:{},b:{H:[100,46],S:[100,64],E:[100,90],W:[100,114],P:[98,114],K:[128,118],A:[128,148],T:[140,148]},txt:'Take a long step, lower your back knee almost to the floor, then step through to the next one.'},
+ cali_nordic:{v:'side',base:{H:[108,42],S:[108,60],E:[100,82],W:[94,66],P:[108,110],K:[110,146],A:[148,146],T:[152,138]},props:P_FLOOR+'<line x1="138" y1="138" x2="148" y2="138"/>',a:{},b:{H:[24,96],S:[40,103],E:[42,126],W:[28,140],P:[78,126]},txt:'Kneel with your heels held down. Lean forward as slowly as you can with a straight body, then come back up.'},
+ cali_bridge:{v:'side',base:{H:[34,142],S:[52,144],E:[68,147],W:[86,148],P:[100,143],K:[126,112],A:[134,148],T:[146,149]},props:P_FLOOR,a:{},b:{P:[96,116],K:[130,110]},txt:'One foot on the floor, the other leg in the air. Push your hips up, squeeze, lower slowly.'}
+});
 const FIG_OF={'Chest Press Machine':'press','Incline Chest Press Machine':'incline','Smith Machine Bench Press':'bench','Smith Machine Incline Press':'incline','Dumbbell Bench Press':'bench','Incline Dumbbell Press':'incline','Bench Press':'bench','Incline Bench':'incline','Pec Deck':'fly','Cable Fly':'fly',
  'Lat Pulldown':'pulldown','Machine Pulldown (Plate-Loaded)':'pulldown','Pull-Ups':'pullup','Chest-Supported Row Machine':'row','Seated Cable Row':'row','T-Bar Row':'row',
  'Shoulder Press Machine':'ohp','Smith Machine Shoulder Press':'ohp','Seated Dumbbell Shoulder Press':'ohp','Lateral Raise Machine':'lateral','Cable Lateral Raise':'lateral','Dumbbell Lateral Raise':'lateral','Reverse Pec Deck':'revfly','Face Pull':'facepull','Rear Delt Fly':'revfly',
  'Cable Triceps Pushdown':'pushdown','Overhead Cable Triceps Extension':'overhead','Triceps Extension Machine':'pushdown','Dip Machine':'dip','Preacher Curl Machine':'preacher','Bicep Curl Machine':'preacher','Cable Curl':'curl','Dumbbell Curl':'curl','Hammer Curl':'curl','Preacher Curl':'preacher',
  'Hack Squat':'squat','Pendulum Squat':'squat','Smith Machine Squat':'squat','Leg Press':'legpress','Back Squat':'squat','Front Squat':'squat','Bulgarian Split Squat':'squat','Leg Extension':'legext','Seated Leg Curl':'legcurl','Lying Leg Curl':'lyingcurl','Hamstring Curl':'lyingcurl',
  'Smith Machine Romanian Deadlift':'rdl','Romanian Deadlift':'rdl','Dumbbell Romanian Deadlift':'rdl','Hip Thrust Machine':'hipthrust','Smith Machine Hip Thrust':'hipthrust','Hip Adduction Machine':'adduct','Hip Abduction Machine':'abduct',
- 'Standing Calf Raise Machine':'calf','Seated Calf Raise':'calf','Calf Press on Leg Press':'calf','Calf Raises':'calf','Ab Crunch Machine':'crunch','Cable Crunch':'crunch','Hanging Knee Raise':'kneeraise'};
+ 'Standing Calf Raise Machine':'calf','Seated Calf Raise':'calf','Calf Press on Leg Press':'calf','Calf Raises':'calf','Ab Crunch Machine':'crunch','Cable Crunch':'crunch','Hanging Knee Raise':'kneeraise',
+ 'Push-Ups':'cali_pushup','Feet-Up Push-Ups':'cali_feetup','Pike Push-Ups':'cali_pike','Dips':'cali_dips','Chin-Ups':'cali_chin','Inverted Row':'cali_invrow','Pistol Squat':'cali_pistol','Walking Lunge':'cali_lunge','Nordic Curl':'cali_nordic','Single-Leg Glute Bridge':'cali_bridge','Single-Leg Calf Raise':'calf'};
 function figFor(name){return FIGS[FIG_OF[name]]||null;}
 function figSVG(name){
   const f=figFor(name);if(!f)return'';
@@ -774,7 +819,7 @@ function figSVG(name){
 /* Photos come from the free-exercise-db project and are kept on the phone after the first look.
    Machines it doesn't have just show the figure. */
 const PHOTO_URL='https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises/';
-const PHOTO={"Chest Press Machine":"Leverage_Chest_Press","Incline Chest Press Machine":"Leverage_Incline_Chest_Press","Smith Machine Bench Press":"Smith_Machine_Bench_Press","Smith Machine Incline Press":"Smith_Machine_Incline_Bench_Press","Dumbbell Bench Press":"Dumbbell_Bench_Press","Incline Dumbbell Press":"Incline_Dumbbell_Press","Bench Press":"Barbell_Bench_Press_-_Medium_Grip","Incline Bench":"Barbell_Incline_Bench_Press_-_Medium_Grip","Pec Deck":"Butterfly","Cable Fly":"Cable_Crossover","Lat Pulldown":"Wide-Grip_Lat_Pulldown","Machine Pulldown (Plate-Loaded)":"Leverage_High_Row","Pull-Ups":"Pullups","Chest-Supported Row Machine":"Leverage_Iso_Row","Seated Cable Row":"Seated_Cable_Rows","T-Bar Row":"Lying_T-Bar_Row","Shoulder Press Machine":"Machine_Shoulder_Military_Press","Smith Machine Shoulder Press":"Smith_Machine_Overhead_Shoulder_Press","Seated Dumbbell Shoulder Press":"Seated_Dumbbell_Press","Cable Lateral Raise":"Standing_Low-Pulley_Deltoid_Raise","Dumbbell Lateral Raise":"Side_Lateral_Raise","Reverse Pec Deck":"Reverse_Machine_Flyes","Face Pull":"Face_Pull","Rear Delt Fly":"Seated_Bent-Over_Rear_Delt_Raise","Cable Triceps Pushdown":"Triceps_Pushdown","Overhead Cable Triceps Extension":"Triceps_Overhead_Extension_with_Rope","Triceps Extension Machine":"Machine_Triceps_Extension","Dip Machine":"Dip_Machine","Preacher Curl Machine":"Machine_Preacher_Curls","Bicep Curl Machine":"Machine_Bicep_Curl","Cable Curl":"Standing_Biceps_Cable_Curl","Dumbbell Curl":"Dumbbell_Bicep_Curl","Hammer Curl":"Hammer_Curls","Preacher Curl":"Preacher_Curl","Hack Squat":"Hack_Squat","Smith Machine Squat":"Smith_Machine_Squat","Leg Press":"Leg_Press","Back Squat":"Barbell_Squat","Front Squat":"Front_Barbell_Squat","Bulgarian Split Squat":"Split_Squat_with_Dumbbells","Leg Extension":"Leg_Extensions","Seated Leg Curl":"Seated_Leg_Curl","Lying Leg Curl":"Lying_Leg_Curls","Hamstring Curl":"Lying_Leg_Curls","Smith Machine Romanian Deadlift":"Smith_Machine_Stiff-Legged_Deadlift","Romanian Deadlift":"Romanian_Deadlift","Dumbbell Romanian Deadlift":"Stiff-Legged_Dumbbell_Deadlift","Smith Machine Hip Thrust":"Barbell_Hip_Thrust","Hip Adduction Machine":"Thigh_Adductor","Hip Abduction Machine":"Thigh_Abductor","Standing Calf Raise Machine":"Standing_Calf_Raises","Seated Calf Raise":"Seated_Calf_Raise","Calf Press on Leg Press":"Calf_Press_On_The_Leg_Press_Machine","Calf Raises":"Standing_Calf_Raises","Ab Crunch Machine":"Ab_Crunch_Machine","Cable Crunch":"Cable_Crunch","Hanging Knee Raise":"Hanging_Leg_Raise"};
+const PHOTO={"Chest Press Machine":"Leverage_Chest_Press","Incline Chest Press Machine":"Leverage_Incline_Chest_Press","Smith Machine Bench Press":"Smith_Machine_Bench_Press","Smith Machine Incline Press":"Smith_Machine_Incline_Bench_Press","Dumbbell Bench Press":"Dumbbell_Bench_Press","Incline Dumbbell Press":"Incline_Dumbbell_Press","Bench Press":"Barbell_Bench_Press_-_Medium_Grip","Incline Bench":"Barbell_Incline_Bench_Press_-_Medium_Grip","Pec Deck":"Butterfly","Cable Fly":"Cable_Crossover","Lat Pulldown":"Wide-Grip_Lat_Pulldown","Machine Pulldown (Plate-Loaded)":"Leverage_High_Row","Pull-Ups":"Pullups","Chest-Supported Row Machine":"Leverage_Iso_Row","Seated Cable Row":"Seated_Cable_Rows","T-Bar Row":"Lying_T-Bar_Row","Shoulder Press Machine":"Machine_Shoulder_Military_Press","Smith Machine Shoulder Press":"Smith_Machine_Overhead_Shoulder_Press","Seated Dumbbell Shoulder Press":"Seated_Dumbbell_Press","Cable Lateral Raise":"Standing_Low-Pulley_Deltoid_Raise","Dumbbell Lateral Raise":"Side_Lateral_Raise","Reverse Pec Deck":"Reverse_Machine_Flyes","Face Pull":"Face_Pull","Rear Delt Fly":"Seated_Bent-Over_Rear_Delt_Raise","Cable Triceps Pushdown":"Triceps_Pushdown","Overhead Cable Triceps Extension":"Triceps_Overhead_Extension_with_Rope","Triceps Extension Machine":"Machine_Triceps_Extension","Dip Machine":"Dip_Machine","Preacher Curl Machine":"Machine_Preacher_Curls","Bicep Curl Machine":"Machine_Bicep_Curl","Cable Curl":"Standing_Biceps_Cable_Curl","Dumbbell Curl":"Dumbbell_Bicep_Curl","Hammer Curl":"Hammer_Curls","Preacher Curl":"Preacher_Curl","Hack Squat":"Hack_Squat","Smith Machine Squat":"Smith_Machine_Squat","Leg Press":"Leg_Press","Back Squat":"Barbell_Squat","Front Squat":"Front_Barbell_Squat","Bulgarian Split Squat":"Split_Squat_with_Dumbbells","Leg Extension":"Leg_Extensions","Seated Leg Curl":"Seated_Leg_Curl","Lying Leg Curl":"Lying_Leg_Curls","Hamstring Curl":"Lying_Leg_Curls","Smith Machine Romanian Deadlift":"Smith_Machine_Stiff-Legged_Deadlift","Romanian Deadlift":"Romanian_Deadlift","Dumbbell Romanian Deadlift":"Stiff-Legged_Dumbbell_Deadlift","Smith Machine Hip Thrust":"Barbell_Hip_Thrust","Hip Adduction Machine":"Thigh_Adductor","Hip Abduction Machine":"Thigh_Abductor","Standing Calf Raise Machine":"Standing_Calf_Raises","Seated Calf Raise":"Seated_Calf_Raise","Calf Press on Leg Press":"Calf_Press_On_The_Leg_Press_Machine","Calf Raises":"Standing_Calf_Raises","Ab Crunch Machine":"Ab_Crunch_Machine","Cable Crunch":"Cable_Crunch","Hanging Knee Raise":"Hanging_Leg_Raise","Push-Ups":"Pushups","Feet-Up Push-Ups":"Push-Ups_With_Feet_Elevated","Dips":"Dips_-_Triceps_Version","Chin-Ups":"Chin-Up","Inverted Row":"Inverted_Row","Pistol Squat":"Kettlebell_Pistol_Squat","Walking Lunge":"Bodyweight_Walking_Lunge","Nordic Curl":"Natural_Glute_Ham_Raise","Single-Leg Glute Bridge":"Single_Leg_Glute_Bridge"};
 const photoUrls=n=>PHOTO[n]?[0,1].map(i=>`${PHOTO_URL}${PHOTO[n]}/${i}.jpg`):[];
 const photoHTML=n=>PHOTO[n]?`<div class="photo">${photoUrls(n).map((u,i)=>`<img src="${u}" crossorigin="anonymous" alt="${i?'':esc(n)+' photo'}" onerror="this.parentNode?.remove()">`).join('')}</div>`:'';
 const liveFigs=new Set();let figRAF=null;
@@ -1278,18 +1323,18 @@ function openEx(i){
 function drawEx(){
   const x=plan(X.day,X.i),{name,def,rec,logs,slot}=x,slots=P()[X.day].slots,n=X.edit||x.cur,past=sessionsFor(name).at(-1);
   const under=!X.edit&&logs.filter(l=>l.set<n).at(-1),drop=under?lighter(under.weight,under.reps,def):null,mid=Math.round((def.r[0]+def.r[1])/2);
-  const ed=X.edit&&logs.find(l=>l.set===X.edit),lastLog=logs.at(-1),body=/^(Pull-Ups|Hanging Knee Raise)$/.test(name);
+  const ed=X.edit&&logs.find(l=>l.set===X.edit),lastLog=logs.at(-1),body=def.body,cali=caliFor(x,X.day,X.i);
   const nowW=drop??(lastLog&&rec.W!=null&&lastLog.weight<rec.W?lastLog.weight:rec.W);
-  const goal=k=>drop?mid:rec.repsGoal?(rec.repsGoal[k-1]??rec.repsGoal.at(-1)):def.r[0];
-  if(n&&X.w==null)X.w=ed?ed.weight:drop?drop:lastLog?lastLog.weight:rec.W??(body?0:null);
+  const goal=k=>drop!=null?mid:rec.repsGoal?(rec.repsGoal[k-1]??rec.repsGoal.at(-1)):def.r[0];
+  if(n&&X.w==null)X.w=ed?ed.weight:drop!=null?drop:lastLog?lastLog.weight:rec.W??(body?0:null);
   if(n&&X.r==null)X.r=ed?ed.reps:goal(n);
   const v=verdict(name,x.adj.sets),lt=past?.logs.find(l=>l.set===n),W=rec.W,wu=warmups(W,def,X.i),alts=[slot[1],...slot[3].filter(a=>a!==slot[1])];
-  const tip=drop?`Only ${plural(under.reps,'rep')}. Try ${fmtKg(drop)} kg.`:under&&under.reps<def.r[0]?under.weight>0?'Under the range. Go as light as it gets.':under.reps<=def.r[0]-2?'Too hard? Swap it for something easier.':'':'';
+  const tip=drop!=null?`Only ${plural(under.reps,'rep')}. Try ${loadTxt(drop,def)}.`:under&&under.reps<def.r[0]?under.weight>0?'Under the range. Go as light as it gets.':under.reps<=def.r[0]-2?'Too hard? Swap it for something easier.':'':'';
   const fold=(k,t,val,body)=>`<div class="acc"><button class="row" aria-expanded="${X.open===k}" onclick="X.open=X.open==='${k}'?null:'${k}';sheets.at(-1).draw()"><span class="l">${t}</span><span class="v">${val||''}</span>${ic(X.open===k?'down':'right','ch')}</button>${X.open===k?body:''}</div>`;
   let nx=-1;for(let k=1;k<slots.length;k++){const j=(X.i+k)%slots.length;if(!plan(X.day,j).done){nx=j;break;}}
   const main=n?`<div class="lab" style="font-size:15px;display:flex;justify-content:space-between"><span>${X.edit?'Edit set':'Set'} ${n} of ${x.nSets}</span><span>${lt?'Last time '+setTxt(lt):''}</span></div>
     ${tip?`<div class="sub bad" role="status">${tip}</div>`:''}
-    <div class="duo">${stepper('xW',X.w,'kg',def.inc,'–')}${stepper('xR',X.r,'reps',1,'–',false)}</div>
+    <div class="duo">${stepper('xW',X.w,body?'kg added':'kg',def.inc,'–')}${stepper('xR',X.r,'reps',1,'–',false)}</div>
     ${X.edit?`<div class="pills" style="margin:0"><button class="pill bad" style="min-height:54px" onclick="delSet(${n})">Remove</button><button class="pill p" style="min-height:54px" onclick="logSet(${n})">Save</button></div>`:`<button class="pill p w" onclick="logSet(${n})">Log set</button>`}`
    :x.skip?`<div style="padding:18px 0 22px"><div class="big t">${logs.length?'Stop here':'Skip today'}</div><div class="sub">It loads your ${areaTxt(x.hit)}</div></div>
      ${nx>=0?`<button class="pill p w" onclick="openEx(${nx})">Next: ${esc(plan(X.day,nx).name)}</button>`:logs.length||todayLogs().length?'<button class="pill p w" onclick="finish()">Finish workout</button>':'<button class="pill p w" onclick="closeSheet();openDays()">Pick another workout</button>'}`
@@ -1301,6 +1346,7 @@ function drawEx(){
   ${x.skip?(sets.length?tiles(sets):''):tiles(sets,x.nSets>x.adj.sets&&!logs.some(l=>l.set===x.nSets)?row({t:`Remove set ${x.nSets}`,end:ic('minus'),chev:false,act:'dropSet()'}):'',row({t:'Add a set',end:ic('plus'),chev:false,act:'addSet()'}),logs.length?row({t:'Start rest timer',v:mmss(def.rest),chev:false,act:`showTimer(${x.ss?Math.max(def.rest,90):def.rest})`}):'')}
   ${card(
     x.hit?row({t:'Change what hurts',act:'openCheckin()'}):'',
+    cali?row({t:'Calisthenics',s:cali.on?`Instead of ${esc(cali.back)}`:esc(cali.n),on:cali.on,act:'togCali()'}):'',
     x.skip?'':fold('why',W!=null?(W?`Why ${fmtKg(W)} kg`:'Target'):'Starting weight',esc(rec.headline),`<div class="fold">${x.adj.cut?`<p>${x.adj.sets} sets instead of ${slot[2]} because ${esc(x.adj.why)}.</p>`:''}<p>${esc(rec.text)}</p>${x.sore&&!x.adj.cut?'<p>Sore here. Leave 1 or 2 reps in the tank.</p>':''}</div>`),
     wu.length&&!x.skip?fold('wu','Warm-up sets',wu.length,`<div class="fold">${wu.map(([w,r])=>`<p>${fmtKg(w)} kg × ${r}</p>`).join('')}</div>`):'',
     figFor(name)||def.cue?fold('how','How to','',`<div class="fold">${photoHTML(name)}${figSVG(name)}${figFor(name)?.txt?`<p>${esc(figFor(name).txt)}</p>`:''}${def.cue?`<p>${esc(def.cue)}</p>`:''}</div>`):'',
@@ -1326,6 +1372,19 @@ function delSet(n){const x=plan(X.day,X.i),id=x.slot[0];X.edit=X.w=X.r=null;
   change(`Set ${n} removed`,()=>{app.exerciseLogs=app.exerciseLogs.filter(l=>!(l.date===todayISO()&&l.exercise===x.name&&l.set===n));});}
 function dropSet(){const x=plan(X.day,X.i);extraSets[x.slot[0]]=x.nSets-1;X.edit=X.w=X.r=null;renderAll();}
 function addSet(){const x=plan(X.day,X.i);extraSets[x.slot[0]]=x.nSets+1;X.edit=X.w=X.r=null;X.sheet.draw();X.sheet.el.querySelector('.sbody').scrollTop=0;}
+/* the calisthenics switch: null if there's no good version, it loads a sore spot, or it's already in this workout */
+function caliFor(x,day,i){
+  const id=x.slot[0],sw=app.swaps[id],was=app.caliFrom?.[id];
+  if(!x.from&&sw===x.name&&x.def.body&&sw!==x.slot[1])return{on:true,n:sw,back:was&&x.slot[3].includes(was)?was:x.slot[1]};
+  const n=CALI[x.name];
+  return n&&!hitBy(n).length&&!today(day).some((t,k)=>k!==i&&(t.name===n||t.from===n))?{on:false,n}:null;
+}
+function togCali(){
+  const x=plan(X.day,X.i),c=caliFor(x,X.day,X.i),id=x.slot[0],to=c.on?c.back:c.n;
+  if(!c.on)(app.caliFrom??={})[id]=slotExercise(x.slot);
+  if(to===x.slot[1])delete app.swaps[id];else app.swaps[id]=to;
+  X.w=X.r=X.edit=X.open=null;save();renderAll();X.sheet.el.querySelector('.sbody').scrollTop=0;
+}
 function swapTo(k){const s=P()[X.day].slots[X.i],a=[s[1],...s[3].filter(q=>q!==s[1])][k];if(a===s[1])delete app.swaps[s[0]];else app.swaps[s[0]]=a;X.w=X.r=X.edit=X.open=null;save();renderAll();X.sheet.el.querySelector('.sbody').scrollTop=0;}
 
 function finish(){
