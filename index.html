@@ -475,6 +475,46 @@ function exDef(name){
   return{m:[],r:[8,12],inc:2.5,rest:90,cue:''};
 }
 function slotExercise(slot){const sw=app.swaps[slot[0]];return sw&&slot[3].includes(sw)?sw:slot[1];}
+
+/* Sharp pain: which exercises load each sore spot. Cautious on purpose: if it could load it, it's listed. */
+const AREAS={neck:'Neck',shoulder:'Shoulder',arm:'Upper arm',elbow:'Elbow',wrist:'Wrist or hand',chest:'Chest',upback:'Upper back',lowback:'Lower back',stomach:'Stomach',hip:'Hip or groin',fthigh:'Front of thigh',bthigh:'Back of thigh',knee:'Knee',leg:'Lower leg or foot'};
+const LOADS={};
+[['Chest Press Machine|Incline Chest Press Machine|Smith Machine Bench Press|Smith Machine Incline Press|Dumbbell Bench Press|Incline Dumbbell Press|Bench Press|Incline Bench','shoulder arm elbow wrist chest'],
+ ['Pec Deck','shoulder chest'],['Cable Fly','shoulder elbow wrist chest'],
+ ['Lat Pulldown|Machine Pulldown (Plate-Loaded)','shoulder arm elbow wrist upback'],['Pull-Ups','neck shoulder arm elbow wrist chest upback stomach'],
+ ['Chest-Supported Row Machine','shoulder arm elbow wrist upback'],['Seated Cable Row|T-Bar Row','shoulder arm elbow wrist upback lowback'],
+ ['Shoulder Press Machine','neck shoulder arm elbow wrist chest upback'],['Smith Machine Shoulder Press|Seated Dumbbell Shoulder Press','neck shoulder arm elbow wrist chest upback lowback'],
+ ['Lateral Raise Machine','neck shoulder'],['Cable Lateral Raise|Dumbbell Lateral Raise','neck shoulder elbow wrist'],
+ ['Reverse Pec Deck','neck shoulder wrist upback'],['Face Pull','neck shoulder arm elbow wrist upback'],['Rear Delt Fly','neck shoulder elbow wrist upback lowback'],
+ ['Cable Triceps Pushdown|Triceps Extension Machine','arm elbow wrist'],['Overhead Cable Triceps Extension','neck shoulder arm elbow wrist lowback'],['Dip Machine','shoulder arm elbow wrist chest'],
+ ['Preacher Curl Machine|Bicep Curl Machine|Cable Curl|Dumbbell Curl|Hammer Curl|Preacher Curl','arm elbow wrist'],
+ ['Hack Squat|Pendulum Squat','neck lowback hip fthigh knee leg'],['Smith Machine Squat','neck shoulder wrist upback lowback hip fthigh knee leg'],['Back Squat|Front Squat','neck shoulder elbow wrist upback lowback hip fthigh bthigh knee leg'],
+ ['Leg Press','lowback hip fthigh knee leg'],['Bulgarian Split Squat','wrist lowback hip fthigh bthigh knee leg'],['Leg Extension','fthigh knee'],
+ ['Seated Leg Curl|Lying Leg Curl|Hamstring Curl','bthigh knee'],
+ ['Smith Machine Romanian Deadlift|Romanian Deadlift|Dumbbell Romanian Deadlift','neck shoulder elbow wrist upback lowback hip bthigh'],
+ ['Hip Thrust Machine|Smith Machine Hip Thrust','lowback hip bthigh'],['Hip Adduction Machine|Hip Abduction Machine','hip'],
+ ['Standing Calf Raise Machine','neck lowback leg'],['Seated Calf Raise|Calf Press on Leg Press|Calf Raises','leg'],
+ ['Ab Crunch Machine','neck lowback stomach'],['Cable Crunch','neck elbow wrist lowback stomach'],['Hanging Knee Raise','shoulder elbow wrist lowback stomach hip']
+].forEach(([n,a])=>n.split('|').forEach(x=>LOADS[x]=a.split(' ')));
+/* exercises that aren't in the library: go by the muscles */
+const M_LOADS={chest:'shoulder arm elbow wrist chest',back:'shoulder arm elbow wrist upback lowback',shoulders:'neck shoulder arm elbow wrist',biceps:'arm elbow wrist',triceps:'arm elbow wrist',quads:'lowback hip fthigh knee leg',hamstrings:'lowback hip bthigh knee',glutes:'lowback hip',adductors:'hip',calves:'leg',core:'neck lowback stomach'};
+const loadsOf=name=>LOADS[name]||exDef(name).m.flatMap(m=>(M_LOADS[m]||'').split(' '));
+/* where it hurts. Stays on until a later check-in says it's gone */
+function painAreas(){const c=latest(app.checkins.filter(x=>x.date<=todayISO()));return c?.pain==='yes'?(c.painAreas||[]).filter(a=>AREAS[a]):[];}
+const hitBy=(name,areas=painAreas())=>areas.filter(a=>loadsOf(name).includes(a));
+const areaTxt=a=>a.map(x=>AREAS[x].toLowerCase()).join(' and ');
+/* what each slot becomes today: the usual exercise, a pain-free swap, or a skip. His own plan isn't changed. */
+function today(day){
+  const slots=P()[day].slots,base=slots.map(slotExercise),areas=painAreas();
+  if(!areas.length)return base.map(name=>({name}));
+  const used=new Set(base.filter(n=>!hitBy(n,areas).length));
+  return slots.map((s,i)=>{
+    const hit=hitBy(base[i],areas),n=todayLogs(base[i]).length;if(!hit.length||n>=s[2])return{name:base[i]};
+    if(!n){const alt=[s[1],...s[3]].find(a=>!used.has(a)&&!hitBy(a,areas).length);if(alt){used.add(alt);return{name:alt,from:base[i],hit};}}
+    return{name:base[i],skip:true,hit};
+  });
+}
+function painCount(day){const t=today(day),a=t.filter(x=>x.from).length,b=t.filter(x=>x.skip).length;return[a&&`${a} swapped`,b&&`${b} skipped`].filter(Boolean).join(', ')||'Nothing to change';}
 function e1rm(w,r){return w>0?w*(1+r/30):0;}
 const fmtKg=w=>(Math.round(w*100)/100).toString();
 
@@ -492,11 +532,24 @@ function judge(sess,def,plannedSets){
   const work=sess.logs.filter(l=>l.weight===W);
   const reps=work.map(l=>l.reps);
   const [lo,hi]=def.r;
+  /* too heavy from the first set, then lighter sets: the lighter weight is the one that counts */
+  if(Math.max(...reps)<lo){
+    const from=Math.max(...work.map(l=>l.set)),after=sess.logs.filter(l=>l.weight<W&&l.weight>0&&l.set>from);
+    if(after.length)return{...judge({logs:after},def,plannedSets),from:W};
+  }
   const enoughSets=work.length>=Math.min(plannedSets||3,2);
   let status='inrange';
   if(enoughSets&&reps.every(r=>r>=hi))status='top';
   else if(reps.some(r=>r<lo))status='short';
   return{W,reps,status};
+}
+
+/* A set under the range: the weight that should land mid-range next set.
+   Further short means a bigger drop. Null if the set was fine or there's nothing lighter. */
+function lighter(w,r,def){
+  const [lo,hi]=def.r;if(!(w>0)||r>=lo)return null;
+  const mid=Math.round((lo+hi)/2),to=w*(1+r/30)/(1+mid/30),steps=Math.max(1,Math.ceil((w-to)/def.inc-1e-6)),W=Math.round((w-steps*def.inc)*100)/100;
+  return W>0?W:null;
 }
 
 /* Double progression: stay at a weight until you hit the top of the range
@@ -513,6 +566,9 @@ function recommend(name,plannedSets){
     const W=last.W+def.inc;
     return{W,repsGoal:last.reps.map(()=>lo),headline:'Weight goes up',text:`Last time you hit ${hi}+ on every set (${lastStr}). Go up to ${fmtKg(W)} kg. Getting ${lo}+ reps per set is a win.`,last};
   }
+  if(last.from)return{W:last.W,repsGoal:last.reps.map(r=>Math.min(hi,r+1)),headline:'Lighter weight',text:`${fmtKg(last.from)} kg was too heavy last time. Start at ${fmtKg(last.W)} kg and build back up.`,last};
+  const drop=Math.max(...last.reps)<=lo-3?lighter(last.W,Math.max(...last.reps),def):null;
+  if(drop)return{W:drop,repsGoal:last.reps.map(()=>Math.round((lo+hi)/2)),headline:'Lighter weight',text:`You only got ${lastStr} at ${fmtKg(last.W)} kg last time. Drop to ${fmtKg(drop)} kg, get ${lo} or more, and build back up.`,last};
   if(last.status==='short'&&prev&&prev.status==='short'&&prev.W===last.W&&last.W>0){
     const W=Math.max(0,last.W-def.inc);
     return{W,repsGoal:last.reps.map(()=>hi),headline:'Small reset',text:`Two sessions in a row under ${lo} reps at ${fmtKg(last.W)} kg. Drop one step to ${fmtKg(W)} kg, aim for ${hi}, and build back up. This is normal.`,last};
@@ -609,15 +665,16 @@ function weightTrend(){
 
 function foodFor(date){return app.nutrition.find(n=>n.date===date)||null;}
 function foodHit(n){const p=app.profile;return!!n&&n.calories>=p.calories*0.9&&n.protein>=p.protein*0.9;}
-function checkinAdjust(slot,def,idx){
+function checkinAdjust(slot,def,idx,t){
   const r=recovery(),base=slot[2];
+  if(t?.skip)return{sets:todayLogs(t.name).length,hold:true,why:'',cut:false};
   if(deloadActive())return{sets:Math.ceil(base/2),hold:true,why:'it\'s your deload week',cut:Math.ceil(base/2)<base,deload:true};
   if(!r)return{sets:base,hold:false,why:''};
   const mainSore=r.sore.includes(def.m[0]);
   const why=[];let cut=false,hold=false;
   if(r.label==='Low'){hold=true;why.push('your recovery is low today');if(idx<2)cut=true;}
   if(mainSore){hold=true;cut=true;why.push(`your ${def.m[0]} ${['back','chest','core'].includes(def.m[0])?'is':'are'} sore`);}
-  if(r.c.pain==='yes'){hold=true;why.push('you flagged pain');}
+  if(r.c.pain==='yes'&&!painAreas().length){hold=true;why.push('you flagged pain');}
   return{sets:Math.max(1,base-(cut?1:0)),hold,why:why.join(' and '),cut};
 }
 let actx=null;
@@ -1076,14 +1133,14 @@ function weightLine(){
 }
 /* how far through a day's workout you are today */
 function dayProgress(day){
-  let done=0,total=0;P()[day].slots.forEach((s,i)=>{const p=checkinAdjust(s,exDef(slotExercise(s)),i).sets,n=todayLogs(slotExercise(s)).length;done+=Math.min(n,p);total+=p;});
+  let done=0,total=0;const td=today(day);P()[day].slots.forEach((s,i)=>{const p=checkinAdjust(s,exDef(td[i].name),i,td[i]).sets,n=todayLogs(td[i].name).length;done+=Math.min(n,p);total+=p;});
   return{done,total};
 }
 function notes(){
   const p=app.profile,t=todayISO(),out=[],yn=foodFor(addDays(t,-1)),due=deloadDue(),tr=weightTrend();
   if(deloadActive())out.push({t:'Deload week',s:`Half the sets until ${fmtDate(addDays(latestDeload(),6))}`,b:['End','endDeload()']});
   if(due)out.push({t:'Time for an easier week',s:`${due.sessions} workouts in ${due.weeks} weeks`,b:['Start',"startDeload()"]});
-  const rc=recovery();if(rc)out.push(rc.c.pain==='yes'?{c:'bad',t:'Skip anything that hurts',s:'Weights stay the same today'}:rc.label==='Good'?{c:'good',t:'Go for it today',s:'Try to beat last time'}:rc.label==='OK'?{t:'Keep it steady today',s:'Same weights, clean reps'}:{c:'bad',t:'Take it easy today',s:'Fewer sets on the big lifts, or rest'});
+  const rc=recovery(),pa=painAreas();if(pa.length)out.push({c:'bad',t:`Pain: ${areaTxt(pa)}`,s:`${viewDay()}: ${painCount(viewDay()).toLowerCase()}`,b:['Change','openCheckin()']});else if(rc)out.push(rc.c.pain==='yes'?{c:'bad',t:'Skip anything that hurts',s:'Weights stay the same today'}:rc.label==='Good'?{c:'good',t:'Go for it today',s:'Try to beat last time'}:rc.label==='OK'?{t:'Keep it steady today',s:'Same weights, clean reps'}:{c:'bad',t:'Take it easy today',s:'Fewer sets on the big lifts, or rest'});
   if(yn){
     if(yn.protein<p.protein*.9)out.push({c:'bad',t:'Protein was low yesterday',s:`${nf(yn.protein)} of ${p.protein} g`});
     else if(yn.calories<p.calories*.9)out.push({c:'bad',t:'Calories were low yesterday',s:`${nf(yn.calories)} of ${nf(p.calories)}`});
@@ -1141,16 +1198,19 @@ let CI=null;
 const SCALE={energy:['Wiped','Low','OK','Good','Great'],soreness:['None','A bit','Some','Very','Wrecked']};
 function openCheckin(){
   const c=app.checkins.find(x=>x.date===todayISO()),last=latest(app.checkins);
-  CI={sleep:c?.sleep??last?.sleep??8,energy:c?.energy??3,soreness:c?.soreness??1,m:new Set(c?.soreMuscles||[]),pain:c?.pain==='yes'};
+  CI={sleep:c?.sleep??last?.sleep??8,energy:c?.energy??3,soreness:c?.soreness??1,m:new Set(c?.soreMuscles||[]),pain:c?c.pain==='yes':painAreas().length>0,p:new Set(painAreas())};
   const seg=k=>`<div class="lab" style="margin:20px 0 8px">${cap(k)}</div><div class="seg">${SCALE[k].map((l,i)=>`<button class="${CI[k]===i+1?'on':''}" aria-pressed="${CI[k]===i+1}" onclick="CI.${k}=${i+1};sheets.at(-1).draw()">${l}</button>`).join('')}</div>`;
   sheet(()=>`${head('Check-in')}<div class="duo one" style="margin-top:0">${stepper('ciS',CI.sleep,'hours sleep',.5)}</div>${seg('energy')}${seg('soreness')}
    ${CI.soreness>1||CI.m.size?`<div class="lab" style="margin:20px 0 8px">Where</div><div class="pills wrap" style="margin:0">${MUSCLES.map(m=>`<button class="pill s ${CI.m.has(m)?'on':''}" aria-pressed="${CI.m.has(m)}" onclick="CI.m.has('${m}')?CI.m.delete('${m}'):CI.m.add('${m}');sheets.at(-1).draw()">${cap(m)}</button>`).join('')}</div>`:''}
-   ${card(row({t:'Weight',v:app.bodyweights.some(b=>b.date===todayISO())?`<b>${weightNow()}</b> kg`:'Log',act:'openWeigh()'}),row({t:'Sharp pain or injury',on:CI.pain,act:'CI.pain=!CI.pain;sheets.at(-1).draw()'}))}
+   ${card(row({t:'Weight',v:app.bodyweights.some(b=>b.date===todayISO())?`<b>${weightNow()}</b> kg`:'Log',act:'openWeigh()'}),row({t:'Sharp pain or injury',on:CI.pain,act:'togglePain()'}))}
+   ${CI.pain?`<div id="ciP"><div class="lab" style="margin:20px 0 8px">Where does it hurt?</div>${CI.p.has('chest')?'<div class="bad" role="alert" style="font-size:15px;line-height:1.35;margin-bottom:12px">Call 999 for sudden chest pain that won’t go away, spreads to your arm, neck or jaw, or comes with sweating, sickness or short breath.</div>':''}<div class="pills wrap" style="margin:0">${Object.entries(AREAS).map(([k,l])=>`<button class="pill s ${CI.p.has(k)?'on':''}" aria-pressed="${CI.p.has(k)}" onclick="CI.p.has('${k}')?CI.p.delete('${k}'):CI.p.add('${k}');sheets.at(-1).draw()">${l}</button>`).join('')}</div>
+   <div class="lab" style="margin-top:14px;line-height:1.4">If it’s bad, or no better in a few days, see a physio or GP.</div></div>`:''}
    <button class="pill p w" style="margin-top:18px" onclick="saveCheckin()">Save</button>`,{after:b=>b.querySelector('#ciS').oninput=e=>CI.sleep=num(e.target.value)});
 }
+function togglePain(){CI.pain=!CI.pain;const s=sheets.at(-1);s.draw();if(CI.pain){const b=s.el.querySelector('.sbody');b.scrollTop=b.scrollHeight;}}
 function saveCheckin(){const c=CI;closeSheet();
-  change('',()=>{app.checkins=app.checkins.filter(x=>x.date!==todayISO());app.checkins.push({date:todayISO(),sleep:c.sleep,energy:c.energy,soreness:c.soreness,soreMuscles:[...c.m],pain:c.pain?'yes':'no',scale:5});});
-  const r=recovery();toast(`Recovery ${r.score}/10`);}
+  change('',()=>{app.checkins=app.checkins.filter(x=>x.date!==todayISO());app.checkins.push({date:todayISO(),sleep:c.sleep,energy:c.energy,soreness:c.soreness,soreMuscles:[...c.m],pain:c.pain?'yes':'no',painAreas:c.pain?[...c.p]:[],scale:5});});
+  const r=recovery();toast(painAreas().length?painCount(viewDay()):`Recovery ${r.score}/10`);}
 
 /* =========================================================
    TRAIN
@@ -1159,16 +1219,17 @@ const extraSets={};
 const dayAt=i=>Object.keys(P())[i];
 /* everything one exercise needs for today: sets, target weight and why */
 function plan(day,i){
-  const slots=P()[day].slots,slot=slots[i],name=slotExercise(slot),def=exDef(name),adj=checkinAdjust(slot,def,i);
+  const slots=P()[day].slots,slot=slots[i],td=today(day),{name,from,skip,hit}=td[i],def=exDef(name),adj=checkinAdjust(slot,def,i,td[i]);
   let rec=recommend(name,slot[2]);
   if(adj.deload&&rec.last)rec={...rec,W:rec.last.W,repsGoal:rec.last.reps.map(()=>def.r[0]),headline:'Deload',text:`Deload week. Same weight as last time, half the sets, and stop about 3 reps before it gets hard.`};
   else if(adj.hold&&rec.last&&rec.headline==='Weight goes up')rec={...rec,W:rec.last.W,repsGoal:rec.last.reps,headline:'Hold weight',text:`You earned a weight increase, but ${adj.why}. Repeat ${fmtKg(rec.last.W)} kg today and it goes up next time.`};
-  const logs=todayLogs(name),nSets=Math.max(adj.sets,...logs.map(l=>l.set),extraSets[slot[0]]||0);
+  const logs=todayLogs(name),nSets=Math.max(adj.sets,...logs.map(l=>l.set),skip?0:extraSets[slot[0]]||0);
   let ss=null;
   if(slot[4]&&slots[i+1])ss={role:'a',with:i+1};else if(i>0&&slots[i-1][4])ss={role:'b',with:i-1};
-  let cur=null;for(let n=1;n<=nSets;n++)if(!logs.some(l=>l.set===n)){cur=n;break;}
+  if(ss&&(skip||td[ss.with].skip))ss=null;
+  let cur=null;if(!skip)for(let n=1;n<=nSets;n++)if(!logs.some(l=>l.set===n)){cur=n;break;}
   const rv=recovery(),sore=!!rv&&def.m.some(m=>rv.sore.includes(m));
-  return{slot,name,def,adj,rec,logs,nSets,ss,cur,sore,done:logs.length>=adj.sets};
+  return{slot,name,from,skip,hit,def,adj,rec,logs,nSets,ss,cur,sore,done:logs.length>=adj.sets};
 }
 function warmups(W,def,i){
   if(!W||deloadActive())return[];
@@ -1186,17 +1247,19 @@ PAGES.train=()=>{
   const other=app.sessions.filter(s=>s.date===t&&s.day!==day).at(-1);
   const wu=warmupFor(day),wuDone=(app.stretchLog||[]).some(x=>x.date===t&&(x.r==='upper'||x.r==='lower'));
   const names=[...new Set(logs.map(l=>l.exercise))],beat=names.filter(n=>{const v=verdict(n,3);return v?.beat||v?.pb;}).length;
-  const top=[deloadActive()?row({t:'Deload week',s:'Half the sets',end:'<button class="pill s" onclick="endDeload()">End</button>'}):'',
+  const pa=painAreas(),none=pr.slots.length&&!total;
+  const top=[pa.length?row({t:`Pain: ${areaTxt(pa)}`,s:painCount(day),v:'Change',act:'openCheckin()'}):'',deloadActive()?row({t:'Deload week',s:'Half the sets',end:'<button class="pill s" onclick="endDeload()">End</button>'}):'',
     rec&&!deloadActive()&&rec.label!=='Good'?row({t:`Recovery ${rec.score}/10`,v:rec.label==='Low'?'Lighter today':'Steady today',c:rec.label==='Low'?'bad':'',act:'openCheckin()'}):'',
     !wuDone&&!logs.length&&pr.slots.length?row({t:'Warm-up',v:`${routineMins(wu)} min`,act:`startRoutine('${wu}')`}):''].filter(Boolean);
   const go1=logs.length?(done<total?'Continue':'Edit'):'Start',fb=logs.length&&!fin&&done>=total;
   return`<div class="top"><span class="date ${fin||other?'good':''}">${fin?'Done today':other?esc(other.day)+' done today':logs.length?'In progress':day===nextDay()?'Next workout':pr.optional?'Bonus day':'Your pick'}</span></div>
   <button class="card hero" onclick="openDays()"><div class="big t">${esc(day)}</div><div class="sub">${logs.length?`${done} of ${total} sets`:esc(pr.focus)}</div>${total?tube(pct(done,total)):''}</button>
-  ${pr.slots.length?`<button class="pill w main ${done<total||logs.length&&!fin?'p':''}" onclick="${fb?'finish()':'startWorkout()'}">${fb?'Finish':go1}</button>`:''}
+  ${pr.slots.length?`<button class="pill w main ${done<total||logs.length&&!fin?'p':''}" onclick="${none?'openDays()':fb?'finish()':'startWorkout()'}">${none?'Pick another workout':fb?'Finish':go1}</button>`:''}
   ${three([['swap','Change','openDays()'],['heart','Check-in','openCheckin()'],fb?['edit',go1,'startWorkout()']:logs.length&&!fin?['check','Finish','finish()']:['stretch','Stretch',"go('stretch')"]])}
   ${top.length?card(top):''}
   ${pr.slots.length?card(pr.slots.map((s,i)=>{const x=plan(day,i),W=x.rec.W,upw=x.rec.headline==='Weight goes up';
-    return row({lead:`<span class="lead ${x.done?'on':''}">${x.done?ic('check'):x.logs.length||i+1}</span>`,t:esc(x.name),s:`${x.adj.sets} × ${x.def.r[0]}–${x.def.r[1]}${x.ss?' · superset':''}${x.sore?' · <span class="bad">sore</span>':''}`,v:x.logs.length?`<b>${fmtKg(Math.max(...x.logs.map(l=>l.weight)))}</b> kg`:W?`<b>${fmtKg(W)}</b> kg`:W===0?'Body':'New',end:upw&&!x.logs.length?`<span class="good" aria-label="Weight goes up">${ic('up','ch')}</span>`:'',act:`openEx(${i})`});})):`<div class="empty">No exercises yet</div><button class="pill w" onclick="go('settings');openDay(${Object.keys(P()).indexOf(day)})">Add exercises</button>`}
+    if(x.skip)return row({lead:`<span class="lead">${i+1}</span>`,t:`<span style="opacity:.5">${esc(x.name)}</span>`,s:`<span class="bad">Loads your ${areaTxt(x.hit)}</span>`,v:x.logs.length?'Stopped':'Skip',act:`openEx(${i})`});
+    return row({lead:`<span class="lead ${x.done?'on':''}">${x.done?ic('check'):x.logs.length||i+1}</span>`,t:esc(x.name),s:`${x.adj.sets} × ${x.def.r[0]}–${x.def.r[1]}${x.ss?' · superset':''}${x.from?' · swapped':''}${x.sore?' · <span class="bad">sore</span>':''}`,v:x.logs.length?`<b>${fmtKg(Math.max(...x.logs.map(l=>l.weight)))}</b> kg`:W?`<b>${fmtKg(W)}</b> kg`:W===0?'Body':'New',end:upw&&!x.logs.length?`<span class="good" aria-label="Weight goes up">${ic('up','ch')}</span>`:'',act:`openEx(${i})`});})):`<div class="empty">No exercises yet</div><button class="pill w" onclick="go('settings');openDay(${Object.keys(P()).indexOf(day)})">Add exercises</button>`}
   ${logs.length?tiles([({t:'Lifted',v:`<b>${nf(logs.reduce((a,l)=>a+l.weight*l.reps,0))}</b> kg`}),({t:'Beat last time',v:beat,c:beat?'good':''})]):''}`;
 };
 function openDays(){sheet(()=>head('Workouts')+card(Object.entries(P()).map(([d,p],i)=>row({t:esc(d),s:esc(p.focus),v:d===nextDay()?'Next':p.optional?'Bonus':'',end:d===viewDay()?ic('check'):'',chev:false,act:`pickDay(${i})`}))));}
@@ -1214,27 +1277,34 @@ function openEx(i){
 }
 function drawEx(){
   const x=plan(X.day,X.i),{name,def,rec,logs,slot}=x,slots=P()[X.day].slots,n=X.edit||x.cur,past=sessionsFor(name).at(-1);
+  const under=!X.edit&&logs.filter(l=>l.set<n).at(-1),drop=under?lighter(under.weight,under.reps,def):null,mid=Math.round((def.r[0]+def.r[1])/2);
   const ed=X.edit&&logs.find(l=>l.set===X.edit),lastLog=logs.at(-1),body=/^(Pull-Ups|Hanging Knee Raise)$/.test(name);
-  const goal=k=>rec.repsGoal?(rec.repsGoal[k-1]??rec.repsGoal.at(-1)):def.r[0];
-  if(n&&X.w==null)X.w=ed?ed.weight:lastLog?lastLog.weight:rec.W??(body?0:null);
+  const nowW=drop??(lastLog&&rec.W!=null&&lastLog.weight<rec.W?lastLog.weight:rec.W);
+  const goal=k=>drop?mid:rec.repsGoal?(rec.repsGoal[k-1]??rec.repsGoal.at(-1)):def.r[0];
+  if(n&&X.w==null)X.w=ed?ed.weight:drop?drop:lastLog?lastLog.weight:rec.W??(body?0:null);
   if(n&&X.r==null)X.r=ed?ed.reps:goal(n);
   const v=verdict(name,x.adj.sets),lt=past?.logs.find(l=>l.set===n),W=rec.W,wu=warmups(W,def,X.i),alts=[slot[1],...slot[3].filter(a=>a!==slot[1])];
+  const tip=drop?`Only ${plural(under.reps,'rep')}. Try ${fmtKg(drop)} kg.`:under&&under.reps<def.r[0]?under.weight>0?'Under the range. Go as light as it gets.':under.reps<=def.r[0]-2?'Too hard? Swap it for something easier.':'':'';
   const fold=(k,t,val,body)=>`<div class="acc"><button class="row" aria-expanded="${X.open===k}" onclick="X.open=X.open==='${k}'?null:'${k}';sheets.at(-1).draw()"><span class="l">${t}</span><span class="v">${val||''}</span>${ic(X.open===k?'down':'right','ch')}</button>${X.open===k?body:''}</div>`;
   let nx=-1;for(let k=1;k<slots.length;k++){const j=(X.i+k)%slots.length;if(!plan(X.day,j).done){nx=j;break;}}
   const main=n?`<div class="lab" style="font-size:15px;display:flex;justify-content:space-between"><span>${X.edit?'Edit set':'Set'} ${n} of ${x.nSets}</span><span>${lt?'Last time '+setTxt(lt):''}</span></div>
+    ${tip?`<div class="sub bad" role="status">${tip}</div>`:''}
     <div class="duo">${stepper('xW',X.w,'kg',def.inc,'–')}${stepper('xR',X.r,'reps',1,'–',false)}</div>
     ${X.edit?`<div class="pills" style="margin:0"><button class="pill bad" style="min-height:54px" onclick="delSet(${n})">Remove</button><button class="pill p" style="min-height:54px" onclick="logSet(${n})">Save</button></div>`:`<button class="pill p w" onclick="logSet(${n})">Log set</button>`}`
+   :x.skip?`<div style="padding:18px 0 22px"><div class="big t">${logs.length?'Stop here':'Skip today'}</div><div class="sub">It loads your ${areaTxt(x.hit)}</div></div>
+     ${nx>=0?`<button class="pill p w" onclick="openEx(${nx})">Next: ${esc(plan(X.day,nx).name)}</button>`:logs.length||todayLogs().length?'<button class="pill p w" onclick="finish()">Finish workout</button>':'<button class="pill p w" onclick="closeSheet();openDays()">Pick another workout</button>'}`
    :`<div style="padding:18px 0 22px"><div class="big t ${v?.beat||v?.pb?'good':''}">${v?.pb?'New best':v?.beat?'Better':'Done'}</div><div class="sub">${v&&!v.pb?esc(v.text):v?.beat?'Better than last time':''}</div></div>
      ${nx>=0?`<button class="pill p w" onclick="openEx(${nx})">Next: ${esc(plan(X.day,nx).name)}</button>`:'<button class="pill p w" onclick="finish()">Finish workout</button>'}`;
   const sets=[];for(let k=1;k<=x.nSets;k++){const l=logs.find(q=>q.set===k);
-    sets.push(l?({t:`Set ${k}`,v:`${setTxt(l).replace(/ /g,' ')}`,end:`<span class="good">${ic('check')}</span>`,chev:false,act:`X.edit=${k};X.w=X.r=null;sheets.at(-1).draw()`}):({t:`Set ${k}`,c:'dim',v:W!=null?setTxt({weight:W,reps:goal(k)}):`${def.r[0]}–${def.r[1]} reps`}));}
-  return`${head(esc(name),`${X.i+1} of ${slots.length}${x.ss?` · superset with ${esc(slotExercise(slots[x.ss.with]))}`:''}`)}${main}
-  ${tiles(sets,x.nSets>x.adj.sets&&!logs.some(l=>l.set===x.nSets)?row({t:`Remove set ${x.nSets}`,end:ic('minus'),chev:false,act:'dropSet()'}):'',row({t:'Add a set',end:ic('plus'),chev:false,act:'addSet()'}),logs.length?row({t:'Start rest timer',v:mmss(def.rest),chev:false,act:`showTimer(${x.ss?Math.max(def.rest,90):def.rest})`}):'')}
+    sets.push(l?({t:`Set ${k}`,v:`${setTxt(l).replace(/ /g,' ')}`,end:`<span class="good">${ic('check')}</span>`,chev:false,act:`X.edit=${k};X.w=X.r=null;sheets.at(-1).draw()`}):({t:`Set ${k}`,c:'dim',v:nowW!=null?setTxt({weight:nowW,reps:goal(k)}):`${def.r[0]}–${def.r[1]} reps`}));}
+  return`${head(esc(name),`${X.i+1} of ${slots.length}${x.ss?` · superset with ${esc(today(X.day)[x.ss.with].name)}`:''}${x.from?` · instead of ${esc(x.from)}`:''}`)}${main}
+  ${x.skip?(sets.length?tiles(sets):''):tiles(sets,x.nSets>x.adj.sets&&!logs.some(l=>l.set===x.nSets)?row({t:`Remove set ${x.nSets}`,end:ic('minus'),chev:false,act:'dropSet()'}):'',row({t:'Add a set',end:ic('plus'),chev:false,act:'addSet()'}),logs.length?row({t:'Start rest timer',v:mmss(def.rest),chev:false,act:`showTimer(${x.ss?Math.max(def.rest,90):def.rest})`}):'')}
   ${card(
-    fold('why',W!=null?(W?`Why ${fmtKg(W)} kg`:'Target'):'Starting weight',esc(rec.headline),`<div class="fold">${x.adj.cut?`<p>${x.adj.sets} sets instead of ${slot[2]} because ${esc(x.adj.why)}.</p>`:''}<p>${esc(rec.text)}</p>${x.sore&&!x.adj.cut?'<p>Sore here. Leave 1 or 2 reps in the tank.</p>':''}</div>`),
-    wu.length?fold('wu','Warm-up sets',wu.length,`<div class="fold">${wu.map(([w,r])=>`<p>${fmtKg(w)} kg × ${r}</p>`).join('')}</div>`):'',
+    x.hit?row({t:'Change what hurts',act:'openCheckin()'}):'',
+    x.skip?'':fold('why',W!=null?(W?`Why ${fmtKg(W)} kg`:'Target'):'Starting weight',esc(rec.headline),`<div class="fold">${x.adj.cut?`<p>${x.adj.sets} sets instead of ${slot[2]} because ${esc(x.adj.why)}.</p>`:''}<p>${esc(rec.text)}</p>${x.sore&&!x.adj.cut?'<p>Sore here. Leave 1 or 2 reps in the tank.</p>':''}</div>`),
+    wu.length&&!x.skip?fold('wu','Warm-up sets',wu.length,`<div class="fold">${wu.map(([w,r])=>`<p>${fmtKg(w)} kg × ${r}</p>`).join('')}</div>`):'',
     figFor(name)||def.cue?fold('how','How to','',`<div class="fold">${photoHTML(name)}${figSVG(name)}${figFor(name)?.txt?`<p>${esc(figFor(name).txt)}</p>`:''}${def.cue?`<p>${esc(def.cue)}</p>`:''}</div>`):'',
-    alts.length>1?fold('swap','Swap machine','',`<div class="fold" style="padding:0">${alts.map((a,k)=>row({t:esc(a),end:a===name?ic('check'):'',chev:false,act:`swapTo(${k})`})).join('')}</div>`):'',
+    alts.length>1?fold('swap','Swap machine','',`<div class="fold" style="padding:0">${alts.map((a,k)=>{const h=hitBy(a);return row({t:h.length?`<span style="opacity:.5">${esc(a)}</span>`:esc(a),s:h.length?`Loads your ${areaTxt(h)}`:'',end:a===name&&!x.skip?ic('check'):'',chev:false,act:h.length?null:`swapTo(${k})`});}).join('')}</div>`):'',
     nx>=0&&n?row({t:'Skip to next',v:'',act:`openEx(${nx})`}):'')}`;
 }
 function logSet(n){
@@ -2344,7 +2414,7 @@ PAGES.settings=()=>{const p=app.profile;
 };
 function openForm(f,title){sheet(`${head(title)}${card(f.map(([k,l,n])=>inRow(l,'p_'+k,app.profile[k],'',n?'number':'text')))}<button class="pill p w" style="margin-top:18px" onclick="saveForm(${f===YOU?'YOU':'GOALS'})">Save</button>`);}
 function saveForm(f){const v={};f.forEach(([k,,n])=>{const x=$('p_'+k).value.trim();v[k]=n?(num(x)>0?num(x):app.profile[k]):x;});closeSheet();change('Saved',()=>{Object.assign(app.profile,v);});document.title=app.profile.appName||'Scripted Coach';}
-function openHow(){sheet(head('How targets work')+card([['Hit the top of the range on every set','Weight goes up'],['Somewhere in the range','Same weight, one more rep'],['Under the range once','No change'],['Under the range twice in a row','Weight drops one step'],['How hard','Stop 1 or 2 reps before failure'],['Last set of small exercises','Go all the way']].map(x=>row({t:x[0],s:x[1]}))));}
+function openHow(){sheet(head('How targets work')+card([['Hit the top of the range on every set','Weight goes up'],['Somewhere in the range','Same weight, one more rep'],['A set under the range','Lighter weight for your next set'],['Too heavy from the first set','Start lighter next time'],['Just under, twice in a row','Weight drops one step'],['Sharp pain','Exercises that load it are swapped or skipped'],['How hard','Stop 1 or 2 reps before failure'],['Last set of small exercises','Go all the way']].map(x=>row({t:x[0],s:x[1]}))));}
 
 /* workout editor */
 let ED=null;
