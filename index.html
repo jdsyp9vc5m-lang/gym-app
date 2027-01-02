@@ -230,7 +230,7 @@ select.pick{appearance:none;-webkit-appearance:none;width:100%;min-height:52px;b
 .meal{align-items:center;} .meal .l{padding:2px 0;} button.lead{position:relative;} button.lead::after{content:"";position:absolute;inset:-12px;} .meal .l small:first-child{margin:0 0 2px;} .meal .step1{font-weight:400;line-height:1.38;}
 .gone .l,.gone .v{opacity:.5;} .meal .lead:not(.on){box-shadow:inset 0 0 0 1.5px var(--dim);background:none;} button.row .lead:not(.on){box-shadow:inset 0 0 0 1.5px var(--dim);background:none;} .row .lead svg.i{width:14px;height:14px;}
 .lead:has(>svg.i:only-child){flex:none;} .tag{font-size:13px;font-weight:600;color:var(--dim);background:var(--tile);border-radius:99px;padding:7px 13px;}
-.row .round.on{background:var(--btn);color:var(--btn-ink);box-shadow:none;} .row>.pill.s{flex:none;} .whn{text-align:center;font-weight:600;font-size:19px;margin:16px 0 2px;} .whn small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px;}
+.stick{position:sticky;bottom:0;z-index:2;margin-top:22px;} .stick .pill{box-shadow:0 8px 28px rgba(0,0,0,.45);} .row .round.on{background:var(--btn);color:var(--btn-ink);box-shadow:none;} .row>.pill.s{flex:none;} .whn{text-align:center;font-weight:600;font-size:19px;margin:16px 0 2px;} .whn small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px;}
 .week i{font-style:normal;font-weight:600;font-size:14px;color:var(--text);} .week i.now{background:var(--btn);color:var(--btn-ink);box-shadow:none;}
 .wkh,.wkr{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px 54px;gap:8px;} .wkh{padding:0 18px;text-align:center;margin-bottom:-8px;} .wkr .pill{padding:0;}
 
@@ -2120,7 +2120,7 @@ function openShop(){sheet(()=>{const s=shopping(),got=M().got,ids=Object.keys(s.
   <div class="big m">${gbp(cost7())}</div><div class="sub ${bud()?(cost7()<=bud()+.5?'good':'bad'):''}">at the till${bud()?`, ${cost7()<=bud()+.5?'inside':'over'} your £${bud()}`:''}</div>
   <div style="margin:14px 0 4px">${shopPills(1)}</div>
   ${tiles([{t:'You’ll eat',v:gbp(used7()),s:M().plan.days.length<7?span(M().plan.start,M().plan.days.length).replace(/(\w{3})\w*day/g,'$1'):'This week'},{t:'Left for next week',v:gbp(Math.max(0,cost7()-used7())),s:'Goes into your next plan'}])}
-  ${(n=>`<button class="pill ${n?'p ':''}w" style="margin:16px 0 2px" onclick="openRemake()">${n?`Take out the ${esc(n.replace('firm ',''))}`:'Remake my list'}</button>`)(listOf(noInPlan().map(id=>ING[id].n)))}
+  <button class="pill p w" style="margin:16px 0 2px" onclick="openRemake()">Remake my list</button>
   ${card(row({t:'Prices wrong?',s:'Put in what you pay',act:'openPrices()'}))}
   ${SHOP.map(([g,t])=>{const l=ids.filter(i=>ING[i].g===g).sort((a,b)=>ING[a].n.localeCompare(ING[b].n));return l.length?sec(t,l.map(id=>ln(id,esc(cap(ING[id].n)),[gbp(packCost(id,s.o[id])),need(id,s.o[id]),stock(id)?'Some left from last week':'',fzTxt(id,s.o[id],s.fz[id]||0),ING[id].s||''].filter(Boolean).join('. '),buy(id,s.o[id])))):'';}).join('')}
   ${s.x.length?sec('Spices and sauces',s.x.map(n=>ln('@'+n,XN[n]||cap(n),gbp(XPRICE[n]||1)+'. Lasts for months'))):''}
@@ -2135,16 +2135,16 @@ const ahead=()=>M().plan.days.map(d=>({items:d.date<todayISO()?[]:d.items.filter
 const swappable=(ds,i,it)=>ds[i].date>=todayISO()&&!it.ate&&!it.left&&!RECIPES[it.r].out;
 const noInPlan=()=>{const no=banned(),ds=M().plan.days,o=new Set();ds.forEach((d,i)=>d.items.forEach(it=>{if(swappable(ds,i,it))for(const id in it.a)if(no.has(id))o.add(id);}));return[...o];};
 let RM=null;
-function openRemake(){const m=M();RM={got:new Set([...Object.keys(m.have),...Object.keys(m.got)]),no:new Set(m.no)};
+function openRemake(){const m=M(),old=RM?.start===m.plan.start?RM:null;RM={start:m.plan.start,got:new Set([...Object.keys(m.have),...Object.keys(m.got),...(old?.got||[])]),no:new Set([...m.no,...(old?.no||[])])};RM.no.forEach(k=>RM.got.delete(k));
   const g=planGrams(ahead()),ids=Object.keys(g).sort((a,b)=>ING[a].n.localeCompare(ING[b].n)),xs=[...planX(ahead())].sort();
-  const pre=noInPlan();pre.forEach(id=>RM.no.add(id));
+  noInPlan().forEach(id=>RM.no.add(id));
   const ln=(k,t,sub,ban)=>{const on=RM.got.has(k),no=RM.no.has(k);return`<div class="row ${no?'gone':''}"><span class="l">${t}<small>${no?'Off the list, meals get swapped':sub}</small></span>${no?'':`<button class="pill s ${on?'on':''}" aria-pressed="${on}" aria-label="Got ${t}" onclick="rmTog('got','${k}')">${on?'Got it':'Got it?'}</button>`}${ban?`<button class="round ${no?'on':''}" aria-pressed="${no}" aria-label="Don’t want ${t}" onclick="rmTog('no','${k}')">${ic('ban')}</button>`:''}</div>`;};
-  sheet(()=>{const off=[...RM.no].filter(id=>ING[id]&&!ids.includes(id)),n=ids.filter(id=>!RM.got.has(id)&&!RM.no.has(id)).length;
-    return`${head('Remake my list',pre.length&&pre.every(id=>RM.no.has(id))?`${cap(listOf(pre.map(id=>esc(ING[id].n.replace('firm ','')))))} will come out. Tap what you’ve got, and cross out anything else`:'Tap what you’ve got, and cross out what you don’t want')}
+  sheet(()=>{const off=[...RM.no].filter(id=>ING[id]&&!ids.includes(id));
+    return`${head('Remake my list','Tap what you’ve got. Cross out what you don’t want')}
   ${SHOP.map(([c,t])=>{const l=ids.filter(id=>ING[id].g===c);return l.length?sec(t,l.map(id=>ln(id,esc(cap(ING[id].n)),'You need '+qty(id,g[id]),1))):'';}).join('')}
   ${xs.length?sec('Spices and sauces',xs.map(x=>ln('@'+x,XN[x]||cap(x),'A little'))):''}
   ${off.length?`<div class="lab" style="margin:22px 0 10px">You don’t want these. Tap to put back</div><div class="pills wrap" style="margin:0">${off.map(id=>`<button class="pill s on" onclick="rmTog('no','${id}')">${esc(cap(ING[id].n))}</button>`).join('')}</div>`:''}
-  <button class="pill p w" style="margin-top:22px" onclick="remake()">Remake, ${plural(n,'thing')} to buy</button>`;},{full:true});}
+  <div class="stick"><button class="pill p w" onclick="remake()">Remake my list</button></div>`;},{full:true});}
 function rmTog(k,id){const s=RM[k];s.has(id)?s.delete(id):s.add(id);if(k==='no')RM.got.delete(id);sheets.at(-1).draw();}
 /* picks you've ruled out come off, and there is always at least one main and one carb left */
 function tidyPicks(){const m=M(),no=banned(),out=k=>Object.keys(ING).filter(id=>pickOf(id)===k).every(id=>no.has(id));
@@ -2161,12 +2161,13 @@ function dropNo(){const p=M().plan,no=banned(),src=JSON.stringify(p.days);let be
       if(hit)settle(i);});
     const v=ds.filter(d=>d.date>=todayISO()&&!hits(d)).length*6+tillFor(ds)+noInPlan().length*50;if(v<bs){bs=v;best=ds;names=c;}}
   p.days=best;return names;}
-function remake(){const m=M(),g=planGrams(ahead()),ks=[...Object.keys(g),...[...planX(ahead())].map(x=>'@'+x)],R=RM;closeSheet();
+function remake(){const m=M(),g=planGrams(ahead()),ks=[...Object.keys(g),...[...planX(ahead())].map(x=>'@'+x)],R=RM;RM=null;closeSheet();
   const was=JSON.stringify(app);let n=0;
   m.no=[...R.no].filter(id=>ING[id]);ks.forEach(k=>{if(R.got.has(k)){if(!m.got[k])m.have[k]=1;}else{delete m.have[k];delete m.got[k];}});tidyPicks();
   if(noInPlan().length)keepGot(()=>{n=dropNo();});
   save();renderAll();const bad=noInPlan();
-  toast(bad.length?`Couldn’t swap out the ${ING[bad[0]].n}`:n?`New list. ${plural(n,'meal')} swapped`:'New list',()=>{app=JSON.parse(was);save();renderAll();});}
+  {const b=sheets.at(-1)?.el.querySelector('.sbody');if(b)b.scrollTop=0;}
+  const left=Object.keys(shopping().o).filter(k=>!m.got[k]).length;toast(bad.length?`Couldn’t swap out the ${ING[bad[0]].n}`:`${left} to buy${n?`, ${plural(n,'meal')} swapped`:''}`,()=>{app=JSON.parse(was);save();renderAll();});}
 function openPrices(){const s=shopping(),ids=Object.keys(s.o).sort((a,b)=>ING[a].n.localeCompare(ING[b].n));sheet(`${head('Prices',`${STORES.find(x=>x[0]===M().shop)[1]}, December 2026. Change any that are wrong`)}${M().shop==='lidl'?'<div class="lab" style="margin:0 0 14px">Lidl doesn’t put its prices online, so these are Aldi’s. Which? found the two within 1% of each other.</div>':''}${card(ids.map(id=>inRow(`${esc(cap(ING[id].n))}<small>${ING[id].pk?ING[id].pk[1]+(ING[id].pk[0]>=1000?`, ${ING[id].pk[0]/1000} ${ING[id].ml?'litres':'kg'}`:ING[id].u?'':`, ${ING[id].pk[0]} ${ING[id].ml?'ml':'g'}`):'each'}${isEst(id)&&!M().price?.[id]?'. My estimate':''}</small>`,'pr_'+id,priceOf(id).toFixed(2))))}<button class="pill p w" style="margin-top:18px" onclick="savePrices()">Save</button>`,{full:true});}
 function setShop(s){M().shop=s;useShop(s);save();renderAll();}
 const shopPills=c=>`<div class="pills wrap" style="margin:0">${STORES.map(([k,n])=>`<button class="pill s ${M().shop===k?'on':''}" aria-pressed="${M().shop===k}" onclick="setShop('${k}')">${n}${c?` ${gbp(tillAt(k)).replace(/\.\d+$/,'')}`:''}</button>`).join('')}</div>`;
