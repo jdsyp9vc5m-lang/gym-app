@@ -128,6 +128,8 @@ button.row{transition:background .2s;} button.row:active{background:var(--card2)
 .seg button{flex:1;min-width:0;min-height:40px;text-align:center;font-size:14px;font-weight:600;color:var(--dim);border-radius:999px;padding:0 2px;letter-spacing:-.02em;transition:transform .3s var(--spring);}
 .seg button.on{background:var(--knob);color:var(--text);box-shadow:inset 0 1px 1px var(--rim1),inset 0 -1px 1px var(--lo),0 4px 12px var(--shade);} .seg button:active{transform:scale(1.05);}
 .hero .seg{margin-top:14px;}
+.gseg{display:flex;gap:4px;margin:0 -10px 16px;} .gseg button{flex:1;min-width:0;min-height:58px;border-radius:18px;font-size:13px;font-weight:600;color:var(--dim);letter-spacing:-.02em;text-align:center;} .gseg b{display:block;font-size:20px;line-height:1.25;font-weight:600;color:var(--text);}
+.gseg button.on{background:var(--knob);color:var(--text);box-shadow:inset 0 1px 1px var(--rim1),inset 0 -1px 1px var(--lo),0 4px 12px var(--shade);}
 .sw{width:56px;height:32px;border-radius:16px;background:var(--track);box-shadow:inset 0 2px 5px var(--trackin),inset 0 -1px 1px var(--lo);position:relative;flex:none;transition:background .25s;}
 .sw::after{content:"";position:absolute;width:32px;height:26px;border-radius:13px;background:#fff;top:3px;left:3px;transition:transform .4s var(--spring);box-shadow:0 2px 6px rgba(0,0,0,.35);}
 .on>.sw{background:var(--good);} .on>.sw::after{transform:translateX(18px);}
@@ -486,7 +488,17 @@ function loadData(){
   return migrate(d);
 }
 let app=loadData();
-function save(){hideToast();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(app));}catch(e){}}
+/* remembers what the daily goals were and when they changed, so a past day is judged on that day's goals */
+const GK=['calories','protein','carbs','fats'];
+function trackGoals(){
+  const g={};GK.forEach(k=>g[k]=+app.profile[k]||0);if(!Array.isArray(app.goalLog))app.goalLog=[];
+  const l=app.goalLog,same=x=>!!x&&GK.every(k=>x[k]===g[k]),t=todayISO();
+  if(same(l.at(-1)))return;
+  if(l.length>1&&l.at(-1).from===t)l.pop();
+  if(!same(l.at(-1)))l.push({from:l.length?t:'',...g});
+}
+const goalsOn=d=>(app.goalLog||[]).filter(g=>g.from<=d).at(-1)||app.profile;
+function save(){trackGoals();hideToast();try{localStorage.setItem(STORAGE_KEY,JSON.stringify(app));}catch(e){}}
 
 /* =========================================================
    HELPERS
@@ -696,7 +708,7 @@ function weightTrend(){
 }
 
 function foodFor(date){return app.nutrition.find(n=>n.date===date)||null;}
-function foodHit(n){const p=app.profile;return!!n&&n.calories>=p.calories*0.9&&n.protein>=p.protein*0.9;}
+function foodHit(n){const p=n&&goalsOn(n.date);return!!n&&n.calories>=p.calories*0.9&&n.protein>=p.protein*0.9;}
 function checkinAdjust(slot,def,idx,t){
   const r=recovery(),base=slot[2];
   if(t?.skip)return{sets:todayLogs(t.name).length,hold:true,why:'',cut:false};
@@ -1419,7 +1431,7 @@ PAGES.food=()=>{
   ${goalRings(n,p)}
   ${recents().length?sec('Add again',recents().slice(0,3).map((f,i)=>row({t:esc(f.n||nf(f.calories)+' kcal'),s:f.n?foodTxt(f):`${nf(f.protein)} g protein`,end:ic('plus'),chev:false,act:`addRecent(${i})`}))):''}
   <div class="sec">Last 7 days${(()=>{const l=[7,6,5,4,3,2,1].map(i=>foodFor(addDays(t,-i))).filter(Boolean);return l.length?` · ${l.filter(foodHit).length} of ${l.length} on target`:'';})()}</div><div class="card pad"><div class="week">${[7,6,5,4,3,2,1].map(i=>{const d=addDays(t,-i),f=foodFor(d),h=foodHit(f);return`<button onclick="openFoodDay('${d}')" aria-label="${fmtDate(d)}: ${f?(h?'on target':'under target'):'not logged'}"><i class="${f?(h?'g':'r'):''}">${f?ic(h?'check':'x'):''}</i>${fmtDate(d,{weekday:'narrow'})}</button>`;}).join('')}</div></div>
-  ${tiles([({t:'You burn',v:b.ready?`<b>${nf(b.tdee)}</b> a day`:'Not enough data',act:'openBurn()'}),({t:'Weight check',v:tr.rate==null?'Not enough data':`${sgn(tr.rate,2)} kg`,c:tr.rate==null?'':tr.rate<0?'bad':tr.rate>=.1&&tr.rate<=.7?'good':'',act:'openWeightCheck()'})])}`;
+  ${tiles([({t:'Goals this year',v:`<b>${goalYear(t.slice(0,4),'protein').hit}</b> protein ${goalYear(t.slice(0,4),'protein').hit===1?'day':'days'}`,act:"hmTab='food';hmFood='protein';hmYear=+todayISO().slice(0,4);hmSel=null;go('progress')"}),({t:'You burn',v:b.ready?`<b>${nf(b.tdee)}</b> a day`:'Not enough data',act:'openBurn()'}),({t:'Weight check',v:tr.rate==null?'Not enough data':`${sgn(tr.rate,2)} kg`,c:tr.rate==null?'':tr.rate<0?'bad':tr.rate>=.1&&tr.rate<=.7?'good':'',act:'openWeightCheck()'})])}`;
 };
 function putFood(date,add){
   const c=foodFor(date)||{date,calories:0,protein:0,carbs:0,fats:0,creatine:false},nx={...c};FK.forEach(([k])=>nx[k]=(+c[k]||0)+(+add[k]||0));
@@ -2332,6 +2344,25 @@ function mealsCard(){const m=M(),t=todayISO(),i=m.plan?m.plan.days.findIndex(d=>
    ========================================================= */
 let hmTab='workouts',hmYear=null,hmSel=null;
 const HM=[['workouts','Workouts'],['volume','Lifted'],['prs','Bests'],['food','Food']];
+/* days each nutrient goal was hit. Same slack as the meal planner: 5% under for calories and protein, 15% for carbs and fat. Going over counts too. */
+let hmFood='protein';
+const slack=k=>k==='carbs'||k==='fats'?.85:.95,GN={calories:'calories',protein:'protein',carbs:'carbs',fats:'fat'},HF=[['protein','Protein'],['calories','Calories'],['carbs','Carbs'],['fats','Fat'],['all','All 4']];
+const ateOn=n=>!!n&&GK.some(k=>n[k]>0);
+/* share of that day's goal, or null if that nutrient was never typed in */
+const goalPct=(n,k)=>{const g=+goalsOn(n.date)[k];return!(n[k]>0)||!g?null:n[k]/g;};
+function goalCell(d,k,n){
+  if(!ateOn(n))return'';
+  const ks=k==='all'?GK:[k],got=ks.filter(x=>goalPct(n,x)!=null),low=Math.min(...got.map(x=>goalPct(n,x)));
+  if(!got.length)return'';
+  if(got.some(x=>goalPct(n,x)<slack(x)))return d===todayISO()?'':low<.75?'r2':'r1';
+  return got.length<ks.length?'':low>=1?'g4':'g3';
+}
+function goalYear(y,k){
+  const f={};app.nutrition.forEach(n=>f[n.date]=n);let hit=0,miss=0,run=0,best=0,pv=null;
+  Object.keys(f).filter(d=>d.startsWith(y)).sort().forEach(d=>{const c=goalCell(d,k,f[d])[0];
+    if(c==='g'){hit++;run=pv&&daysBetween(pv,d)===1?run+1:1;best=Math.max(best,run);pv=d;}else if(c==='r')miss++;});
+  return{f,hit,miss,best};
+}
 /* splits values into 4 shades by quartile */
 function hmLevels(vals){const v=Object.values(vals).filter(x=>x>0).sort((a,b)=>a-b),q=f=>v[Math.min(v.length-1,Math.floor(f*v.length))]||0,c=[q(.25),q(.5),q(.75)];
   return x=>x<=0?0:x<=c[0]?1:x<=c[1]?2:x<=c[2]?3:4;}
@@ -2355,10 +2386,12 @@ function hmData(y){
     const top=yr(n).flatMap(d=>n[d]).sort((a,b)=>b[1]-a[1])[0];
     return{c:1,big:yr(n).reduce((a,d)=>a+n[d].length,0),lab:'new bests',sum:top?`Biggest +${top[1].toFixed(1)} kg, ${esc(top[0])}`:'',cell:d=>n[d]?'g'+Math.min(4,n[d].length):'',info:d=>n[d]?n[d].map(q=>`<b>${esc(q[0])}</b> +${q[1].toFixed(1)} kg`).join(', '):by[d]?'No new bests':'Rest day'};
   }
-  const p=app.profile,f={};app.nutrition.forEach(n=>f[n.date]=n);
-  const st=d=>{const n=f[d];if(!n)return'';if(foodHit(n))return n.protein>=p.protein?'g4':'g3';if(d===t)return'';return n.calories<p.calories*.75||n.protein<p.protein*.75?'r2':'r1';};
-  let run=0,bs=0,pv=null;yr(f).sort().forEach(d=>{const g=st(d)[0]==='g';run=g?(pv&&daysBetween(pv,d)===1?run+1:1):0;bs=Math.max(bs,run);pv=d;});
-  return{c:1,food:1,big:yr(f).filter(d=>st(d)[0]==='g').length,lab:'days on target',sum:yr(f).length?`${yr(f).filter(d=>st(d)[0]==='r').length} missed · best streak ${bs}`:'',cell:st,info:d=>f[d]?`<b>${nf(f[d].calories)} kcal</b> · ${nf(f[d].protein)} g protein`:'Nothing logged'};
+  const N=goalYear(y,hmFood),all=hmFood==='all',u=hmFood==='calories'?' kcal':' g';
+  return{c:1,food:1,big:N.hit,lab:all?'days all 4 goals hit':`days you hit ${GN[hmFood]}`,sum:N.hit+N.miss?`${N.hit} of ${plural(N.hit+N.miss,'logged day')} · best streak ${N.best}`:'Nothing logged yet',cell:d=>goalCell(d,hmFood,N.f[d]),
+    info:d=>{const n=N.f[d],g=goalsOn(d);if(!ateOn(n))return'Nothing logged';
+      if(!all)return goalPct(n,hmFood)==null?`${cap(GN[hmFood])} not entered`:`<b>${nf(n[hmFood])}</b> of ${nf(g[hmFood])}${u} ${hmFood==='calories'?'':GN[hmFood]}`;
+      const no=GK.filter(k=>goalPct(n,k)==null),lo=GK.filter(k=>!no.includes(k)&&goalPct(n,k)<slack(k)),w=l=>l.map(k=>GN[k]).join(', ');
+      return lo.length?`Short on <b>${w(lo)}</b>`:no.length?`${cap(w(no))} not entered`:'<b>All 4 goals hit</b>';}};
 }
 function heatmap(D,y){
   const t=todayISO(),jan=`${y}-01-01`,start=weekStart(jan),weeks=Math.ceil((daysBetween(start,`${y}-12-31`)+1)/7);let h='';
@@ -2373,7 +2406,7 @@ function hmGo(fn){fn();const w=document.querySelector('.hmw');hmX=w?w.scrollLeft
 PAGES.progress=()=>{
   const t=todayISO();hmYear??=+t.slice(0,4);const y=String(hmYear),D=hmData(y),tr=weightTrend(),best=bests(),ms=muscleSets(),worked=MUSCLES.filter(m=>ms[m]>0).length;
   return`<div class="top"><span class="date">${y}</span><div style="display:flex;gap:8px"><button class="round" onclick="hmGo(()=>{hmYear--;hmSel=null})" aria-label="Previous year">${ic('left')}</button><button class="round" onclick="hmGo(()=>{hmYear++;hmSel=null})" aria-label="Next year" ${hmYear>=+t.slice(0,4)?'disabled style="opacity:.35"':''}>${ic('right')}</button></div></div>
-  <div class="card hero"><div class="big">${cu(D.big)}</div><div class="sub">${D.lab}</div>
+  <div class="card hero">${D.food?`<div class="gseg">${HF.map(([k,l])=>`<button class="${k===hmFood?'on':''}" aria-pressed="${k===hmFood}" onclick="hmGo(()=>{hmFood='${k}'})"><b>${goalYear(y,k).hit}</b>${l}</button>`).join('')}</div>`:''}<div class="big">${cu(D.big)}</div><div class="sub">${D.lab}</div>
   ${heatmap(D,y)}<div class="hmi">${hmSel?`${nice(hmSel)} · ${D.info(hmSel)}`:D.sum||''}</div>
   <div class="seg">${HM.map(([k,l])=>`<button class="${k===hmTab?'on':''}" aria-pressed="${k===hmTab}" onclick="hmGo(()=>{hmTab='${k}'})">${l}</button>`).join('')}</div></div>
   <button class="pill p w main" onclick="openWeigh()">Log weight</button>
@@ -2491,7 +2524,7 @@ function rpFinish(){
 const YOU=[['name','Name',0],['appName','App name',0],['age','Age',1],['height','Height, cm',1],['weight','Starting weight, kg',1]],GOALS=[['goalWeight','Weight, kg',1],['calories','Calories',1],['protein','Protein, g',1],['carbs','Carbs, g',1],['fats','Fat, g',1]];
 const look=()=>app.theme?.look||(app.theme?.mode==='light'?'light':'dark');
 /* change with V in sw.js */
-const VERSION='2 Jan, 3';
+const VERSION='2 Jan, 4';
 PAGES.settings=()=>{const p=app.profile;
   return`<div class="top">${back()}<span class="date">Settings</span><span style="width:44px"></span></div>
   <div class="card hero"><div class="big t">${esc(p.name||'You')}</div></div>
@@ -2555,7 +2588,7 @@ matchMedia('(prefers-color-scheme:light)').addEventListener('change',applyTheme)
    START
    ========================================================= */
 document.title=app.profile.appName||'Scripted Coach';
-autoFinishPast();
+trackGoals();autoFinishPast();
 /* plans made before snacks had believable portions: bring them down, then top the day up with something else */
 if(app.meals&&!app.meals.sn){app.meals.sn=1;if(M().plan)keepGot(()=>M().plan.days.forEach(d=>{if(d.date<todayISO())return;let c=0;d.items.forEach(i=>{if(i.ate||i.slot!=='s')return;RECIPES[i.r]?.i.forEach(x=>{if(i.a[x.id]>x.hi){i.a[x.id]=x.hi;c=1;}});});if(c)fitWithSnacks(d,{},true);}));}
 save();applyTheme();go('home');
