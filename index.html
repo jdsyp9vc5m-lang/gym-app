@@ -1848,7 +1848,7 @@ const BOOK=[
  {k:'bigshake',n:'Bulking shake',sl:'s',t:3,kit:['blender'],c:null,i:[['milk',350,200,400,50],'whey','pb',['oats',30,20,60,5]],v:[[['banana','berries'],100,'b']],x:[],
   m:['Blend {oats} on its own first until fine.','Add {milk} and {pb}[, plus {v1}][, then {whey}].','Blend for a full minute. A few ice cubes make it thicker.']},
  {k:'shake',n:'Protein shake',sl:'s',t:1,kit:[],c:null,i:[['milk',300,200,350,50],'whey'],x:[],m:['Pour in {milk} first, then {whey}, so it doesn’t clump. Shake hard for 20 seconds.']},
- {k:'milkglass',n:'Glass of milk',sl:'s',t:1,kit:[],c:null,i:[['milk',300,200,300,50]],x:[],m:["Pour {milk}, about one big glass."]},
+ {k:'milkglass',n:'Glass of milk',sl:'s',t:1,kit:[],c:null,i:[['milk',350,200,600,50]],x:[],m:["Pour {milk}. A pint glass holds about 570 ml."]},
  {k:'yogoats',n:'Honey nut yoghurt',sl:'s',t:2,kit:[],c:null,i:[['yoghurt',150,90,210,30],['oats',30,15,50,5],['nuts',30,15,40,5],'honey'],x:['cinnamon'],m:['Stir {oats} into {yoghurt} with a pinch of cinnamon.','Top with {nuts}, roughly chopped, and {honey}.']},
  {k:'oatpot',n:'Honey cinnamon porridge',sl:'s',t:4,kit:['micro'],c:null,i:[['oats',50,30,70,5],['milk',250,150,350,50],'honey'],x:['cinnamon'],m:[['Put {oats}, {milk} and a tiny pinch of salt in a big bowl. Microwave, stirring halfway.',180],'Leave it a minute to thicken, then top with {honey} and cinnamon.']},
  {k:'tunatoast',n:'Tuna melt on toast',sl:'s',t:8,kit:['oven'],p:'tuna',c:'bread',i:[['tuna',110,110,110,0],['bread',80,40,120,40],['mayo',15,15,15,0],['cheddar',20,10,40,5]],x:['paprika'],m:["Heat the grill to high. Put {bread} under it until one side is toasted, then take it out.", "Mix {tuna} (drained really well) with {mayo} and pepper. Spread it on the untoasted side.", ["Cover with grated {cheddar} and a pinch of paprika. Put it back under the grill until bubbling.", 150]]},
@@ -2167,10 +2167,12 @@ function eat(i,j){const d=M().plan.days[i],it=d.items[j],on=!it.ate;if(d.date>to
 /* ---------- screens ---------- */
 let MD=null;                                       // day being looked at
 const mealIdx=()=>{const ds=M().plan.days,t=todayISO();let i=ds.findIndex(d=>d.date===(MD||t));return i<0?(t<ds[0].date?0:ds.length-1):i;};
-const itemTxt=it=>{const m=macros(it.a);return`${it.r==='milkglass'?`${nf(it.a.milk)} ml · `:''}${nf(m.calories)} kcal · ${nf(m.protein)} g protein`;};
+/* the amount goes next to the name, so the protein makes sense */
+const mealN=it=>it.r==='milkglass'?`${it.a.milk>=400?'Big glass':'Glass'} of milk, ${nf(it.a.milk)}\u00a0ml`:RECIPES[it.r].n;
+const itemTxt=it=>{const m=macros(it.a);return`${nf(m.calories)} kcal · ${nf(m.protein)} g protein`;};
 const pic=(r,c='')=>FOODPIC[r.id]||FOODPIC[r.k]?`<img class="fp ${c}" src="food/${FOODPIC[r.id]?r.id:r.k}.jpg" alt="" loading="lazy" onerror="this.remove()">`:c?'':`<span class="fp fp0">${ic(r.out?'pin':'food')}</span>`;
 function mealRows(i,only){const d=M().plan.days[i];return slotsOf(d).filter(x=>!only||only(x.it)).map(({it,i:j})=>{const r=RECIPES[it.r];
-  return`<div class="row meal ${it.ate?'gone':''}"><button class="mb" onclick="openRecipe(${i},${j})">${pic(r)}<span class="l"><small>${lab(it)}${r.out?'':` · ${it.left?'leftovers':r.t+' min'}`}</small>${esc(r.n)}<small>${itemTxt(it)}</small></span></button><button class="lead ${it.ate?'on':''}" role="checkbox" aria-checked="${it.ate}" aria-label="Ate ${lab(it).toLowerCase()}" onclick="eat(${i},${j})">${it.ate?ic('check'):''}</button></div>`;}).join('');}
+  return`<div class="row meal ${it.ate?'gone':''}"><button class="mb" onclick="openRecipe(${i},${j})">${pic(r)}<span class="l"><small>${lab(it)}${r.out?'':` · ${it.left?'leftovers':r.t+' min'}`}</small>${esc(mealN(it))}<small>${itemTxt(it)}</small></span></button><button class="lead ${it.ate?'on':''}" role="checkbox" aria-checked="${it.ate}" aria-label="Ate ${lab(it).toLowerCase()}" onclick="eat(${i},${j})">${it.ate?ic('check'):''}</button></div>`;}).join('');}
 PAGES.meals=()=>{
   const m=M(),p=app.profile,t=todayISO(),top=`<div class="top">${back()}<span class="date">Meals</span>${m.plan?`<button class="round" onclick="openWeekList()" aria-label="Whole week">${ic('cal')}</button>`:'<span style="width:44px"></span>'}</div>`;
   if(!m.plan)return`${top}<div class="card hero"><div class="big t">Plan your week</div><div class="sub">${nf(p.calories)} kcal and ${p.protein} g protein a day</div></div><button class="pill p w main" onclick="openPicks()">Start</button>`;
@@ -2193,7 +2195,7 @@ function openWeekList(){sheet(()=>head(M().plan.days.length<7?'Your plan':'Your 
 let RC=null;
 const taste=r=>{const v=M().like[r.id]||0;return`<div class="tst"><button class="round ${v===1?'on':''}" aria-pressed="${v===1}" aria-label="Love it" onclick="rate('${r.id}',1)">${ic('heart')}</button><button class="round ${v===-1?'on':''}" aria-pressed="${v===-1}" aria-label="Never again" onclick="rate('${r.id}',-1)">${ic('ban')}</button></div>`;};
 function rate(id,v){const l=M().like,on=l[id]===v;if(on)delete l[id];else l[id]=v;save();renderAll();toast(on?'Back to normal':v>0?'You’ll see it more often':'You won’t get it in a new plan');}
-function recipeTop(r,it,n,sub){const m=macros(it.a);return`${pic(r,'big1')}${head(esc(r.n),sub)}
+function recipeTop(r,it,n,sub){const m=macros(it.a);return`${pic(r,'big1')}${head(esc(mealN(it)),sub)}
   <div class="kc"><div><div class="big m">${nf(m.calories)}<span class="u">kcal</span></div><div class="sub">${nf(m.protein)} g protein · ${nf(m.carbs)} g carbs · ${nf(m.fats)} g fat</div></div>${r.out?'':taste(r)}</div>`;}
 function recipeBody(r,it,n){const ids=Object.keys(it.a);return`${r.kit.length?`<div class="pills wrap" style="margin-top:14px">${r.kit.map(k=>`<span class="tag">${KIT.find(z=>z[0]===k)[1]}</span>`).join('')}</div>`:''}
   ${tiles([{t:'A portion',v:gbp(plateCost(it.a,r,n))},{t:'Buying it all new',v:gbp(allNew(it.a,r,n)),s:'Full packs'}])}
@@ -2488,6 +2490,8 @@ function rpFinish(){
    ========================================================= */
 const YOU=[['name','Name',0],['appName','App name',0],['age','Age',1],['height','Height, cm',1],['weight','Starting weight, kg',1]],GOALS=[['goalWeight','Weight, kg',1],['calories','Calories',1],['protein','Protein, g',1],['carbs','Carbs, g',1],['fats','Fat, g',1]];
 const look=()=>app.theme?.look||(app.theme?.mode==='light'?'light':'dark');
+/* change with V in sw.js */
+const VERSION='2 Jan, 3';
 PAGES.settings=()=>{const p=app.profile;
   return`<div class="top">${back()}<span class="date">Settings</span><span style="width:44px"></span></div>
   <div class="card hero"><div class="big t">${esc(p.name||'You')}</div></div>
@@ -2495,7 +2499,7 @@ PAGES.settings=()=>{const p=app.profile;
   <div class="sec">Workouts</div>${card(Object.entries(P()).map(([d,x],i)=>row({t:esc(d),s:plural(x.slots.length,'exercise'),v:d===nextDay()?'Next':x.optional?'Bonus':'',act:`openDay(${i})`})),row({t:'Add a workout',end:ic('plus'),chev:false,act:'addDay()'}))}
   <div class="sec">Appearance</div><div class="card" style="padding:12px"><div class="seg">${[['auto','Automatic'],['dark','Dark'],['light','Light']].map(([k,l])=>`<button class="${look()===k?'on':''}" onclick="app.theme={...app.theme,look:'${k}'};save();applyTheme();draw()">${l}</button>`).join('')}</div></div>
   <div class="sec">Backup</div>${card(row({t:'Export',act:'exportData()'}),row({t:'Import',act:"$('imp').click()"}))}<input type="file" id="imp" accept=".json,application/json" hidden onchange="importData(event)">
-  ${card(row({t:'How targets work',act:'openHow()'}),Object.keys(app.swaps).length?row({t:'Undo machine swaps',act:"change('Swaps undone',()=>{app.swaps={}})"}):'',row({t:'Reset workouts',act:'resetProgramme()'}),row({t:'<span class="bad">Erase everything</span>',act:'resetAll()'}))}`;
+  ${card(row({t:'How targets work',act:'openHow()'}),Object.keys(app.swaps).length?row({t:'Undo machine swaps',act:"change('Swaps undone',()=>{app.swaps={}})"}):'',row({t:'Reset workouts',act:'resetProgramme()'}),row({t:'<span class="bad">Erase everything</span>',act:'resetAll()'}))}<div class="lab" style="text-align:center;margin:22px 0 4px">Version ${VERSION}</div>`;
 };
 function openForm(f,title){sheet(`${head(title)}${card(f.map(([k,l,n])=>inRow(l,'p_'+k,app.profile[k],'',n?'number':'text')))}<button class="pill p w" style="margin-top:18px" onclick="saveForm(${f===YOU?'YOU':'GOALS'})">Save</button>`);}
 function saveForm(f){const v={};f.forEach(([k,,n])=>{const x=$('p_'+k).value.trim();v[k]=n?(num(x)>0?num(x):app.profile[k]):x;});closeSheet();change('Saved',()=>{Object.assign(app.profile,v);});document.title=app.profile.appName||'Scripted Coach';}
