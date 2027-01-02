@@ -230,7 +230,7 @@ select.pick{appearance:none;-webkit-appearance:none;width:100%;min-height:52px;b
 .meal{align-items:center;} .meal .l{padding:2px 0;} button.lead{position:relative;} button.lead::after{content:"";position:absolute;inset:-12px;} .meal .l small:first-child{margin:0 0 2px;} .meal .step1{font-weight:400;line-height:1.38;}
 .gone .l,.gone .v{opacity:.5;} .meal .lead:not(.on){box-shadow:inset 0 0 0 1.5px var(--dim);background:none;} button.row .lead:not(.on){box-shadow:inset 0 0 0 1.5px var(--dim);background:none;} .row .lead svg.i{width:14px;height:14px;}
 .lead:has(>svg.i:only-child){flex:none;} .tag{font-size:13px;font-weight:600;color:var(--dim);background:var(--tile);border-radius:99px;padding:7px 13px;}
-.whn{text-align:center;font-weight:600;font-size:19px;margin:16px 0 2px;} .whn small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px;}
+.row .round.on{background:var(--btn);color:var(--btn-ink);box-shadow:none;} .row>.pill.s{flex:none;} .whn{text-align:center;font-weight:600;font-size:19px;margin:16px 0 2px;} .whn small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px;}
 .week i{font-style:normal;font-weight:600;font-size:14px;color:var(--text);} .week i.now{background:var(--btn);color:var(--btn-ink);box-shadow:none;}
 .wkh,.wkr{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px 54px;gap:8px;} .wkh{padding:0 18px;text-align:center;margin-bottom:-8px;} .wkr .pill{padding:0;}
 
@@ -1871,13 +1871,14 @@ const SLOTN={b:'Breakfast',l:'Lunch',d:'Dinner',s:'Snack'};
 
 /* ---------- your choices ---------- */
 const MEALS0=()=>({kit:KIT.map(k=>k[0]),avoid:[],left:true,n:4,budget:0,price:{},like:{},stock:{},have:{},thaw:{},shop:'aldi',shopDay:0,last:[],used:false,picks:{p:['chicken','mince','salmon','eggs','tuna'],c:['rice','pasta','potato','noodles','wraps','bread'],v:['broccoli','pepper','onion','spinach','peas','tomato','salad'],b:PICK.b.map(x=>x[0]).filter(x=>!['cakes','nuts','whey'].includes(x))},week:{},plan:null,got:{}});
-function M(){if(!app.meals||typeof app.meals!=='object')app.meals=MEALS0();const m=app.meals,z=MEALS0();if(!m.np){m.np=1;const no=/\bpork\b/i;if(no.test(JSON.stringify(m)))for(const k in m){const v=m[k];if(k==='picks')for(const g in v)v[g]=v[g].filter(x=>!no.test(x));else if(Array.isArray(v))m[k]=v.filter(x=>!no.test(JSON.stringify(x)));else if(v&&typeof v==='object'){if(k==='plan'){if(no.test(JSON.stringify(v)))m[k]=null;}else for(const j in v)if(no.test(j)||no.test(JSON.stringify(v[j])))delete v[j];}}}for(const k in z)if(m[k]===undefined)m[k]=z[k];if(m.shop!==SHOPNOW)useShop(m.shop);return m;}
+function M(){if(!app.meals||typeof app.meals!=='object')app.meals=MEALS0();const m=app.meals,z=MEALS0();if(!m.np){m.np=1;const no=/\bpork\b/i;if(no.test(JSON.stringify(m)))for(const k in m){const v=m[k];if(k==='picks')for(const g in v)v[g]=v[g].filter(x=>!no.test(x));else if(Array.isArray(v))m[k]=v.filter(x=>!no.test(JSON.stringify(x)));else if(v&&typeof v==='object'){if(k==='plan'){if(no.test(JSON.stringify(v)))m[k]=null;}else for(const j in v)if(no.test(j)||no.test(JSON.stringify(v[j])))delete v[j];}}}if(!m.no){m.no=['tofu'];if(m.picks?.p)m.picks.p=m.picks.p.filter(x=>x!=='tofu');}for(const k in z)if(m[k]===undefined)m[k]=z[k];if(m.shop!==SHOPNOW)useShop(m.shop);return m;}
 const dowOf=d=>(new Date(d+'T12:00:00').getDay()+6)%7;
 const wk=d=>({t:1,s:1,n:M().n,...M().week[dowOf(d)]});          // n: times you eat. t: 0 busy, 1 normal, 2 time to cook. s: 0 light, 1 normal, 2 big
 const TIMES=['Busy','Normal','Time to cook'],SIZES=['Light','Normal','Big'],TMAX=[15,35,60];
 
 /* ---------- which recipes fit ---------- */
-const banned=()=>new Set(AVOID.filter(a=>M().avoid.includes(a[0])).flatMap(a=>a[1]));
+/* can't eat, plus single foods you don't want */
+const banned=()=>new Set([...AVOID.filter(a=>M().avoid.includes(a[0])).flatMap(a=>a[1]),...M().no]);
 const allPicks=()=>{const p=M().picks;return new Set([...p.p,...p.c,...p.v,...p.b]);};
 const FREE=['oil','honey','toms','coconut','paste','pesto','mayo','soft','kidney','pouch','buns','milk','cheddar','yoghurt','sweetchilli','ketchup','salsa'];
 /* how: 0 only what you picked, 1 any carb, 2 anything you can eat */
@@ -1891,7 +1892,8 @@ function fits(r,slot,time,how=0){
   const bs=slot==='b'||slot==='s';
   return r.i.every(x=>x.id===r.p||r.opt.includes(x.id)||has.has(pickOf(x.id))||(how&&x.id===r.c)||(x.id==='kidney'&&r.p!=='kidney')||(!bs&&FREE.includes(x.id)&&pickOf(x.id)!=='rice')||['oil','honey','sweetchilli','ketchup','salsa','mayo'].includes(x.id));
 }
-function options(slot,time){for(const hs of[[0,1],[2]])for(let t=time;t<3;t++)for(const how of hs){const l=Object.values(RECIPES).filter(r=>fits(r,slot,t,how));if(l.length)return l;}return Object.values(RECIPES).filter(r=>r.last);}
+function options(slot,time){for(const hs of[[0,1],[2]])for(let t=time;t<3;t++)for(const how of hs){const l=Object.values(RECIPES).filter(r=>fits(r,slot,t,how));if(l.length)return l;}const l=Object.values(RECIPES).filter(r=>r.last),no=banned(),c=l.filter(r=>!hasNo(r,no));return c.length?c:l;}
+const hasNo=(r,no)=>r.i.some(x=>no.has(x.id)&&!r.opt.includes(x.id));
 /* veg comes from what you picked, sharing it out so packs get used up */
 function chooseVeg(r,used){const has=allPicks(),no=banned(),out=[];
   r.v.forEach(([ch,g],q)=>{const l=ch.filter(x=>has.has(x)&&!no.has(x)&&!out.some(o=>o[0]===x));if(!l.length)return;l.sort((a,b)=>(used[a]||0)-(used[b]||0)||ch.indexOf(a)-ch.indexOf(b));const x=l[0],u=ING[x].u;used[x]=(used[x]||0)+1;out.push([x,u?Math.max(.5,Math.round(g/u*2)/2)*u:g,q]);});return out;}
@@ -2001,7 +2003,7 @@ function keepGot(fn){const a=planGrams(M().plan.days),b0={};for(const id in a)b0
 function buildPlan(start,n=7){
   const dates=Array.from({length:n},(_,i)=>addDays(start,i));
   const m=M();if(m.plan)m.last=[...new Set(m.plan.days.flatMap(d=>d.items.filter(i=>i.slot==='d').map(i=>i.r)))];
-  m.plan={start,days:bestDays(dates),goal:goalKey()};Object.keys(m.got).forEach(k=>{if(k[0]==='@')m.have[k]=1;});m.got={};m.used=true;
+  m.plan={start,days:bestDays(dates),goal:goalKey()};Object.keys(m.got).forEach(k=>{if(k[0]==='@')m.have[k]=1;});m.got={};for(const k in m.have)if(k[0]!=='@'&&!LASTS.has(k))delete m.have[k];m.used=true;
 }
 const goalKey=()=>FK.map(([k])=>app.profile[k]).join();
 const planDay=d=>M().plan?.days.find(x=>x.date===d)||null;
@@ -2118,7 +2120,8 @@ function openShop(){sheet(()=>{const s=shopping(),got=M().got,ids=Object.keys(s.
   <div class="big m">${gbp(cost7())}</div><div class="sub ${bud()?(cost7()<=bud()+.5?'good':'bad'):''}">at the till${bud()?`, ${cost7()<=bud()+.5?'inside':'over'} your £${bud()}`:''}</div>
   <div style="margin:14px 0 4px">${shopPills(1)}</div>
   ${tiles([{t:'You’ll eat',v:gbp(used7()),s:M().plan.days.length<7?span(M().plan.start,M().plan.days.length).replace(/(\w{3})\w*day/g,'$1'):'This week'},{t:'Left for next week',v:gbp(Math.max(0,cost7()-used7())),s:'Goes into your next plan'}])}
-  ${card(row({t:'Already got some of this?',s:'Take it off the list',act:'openHave()'}),row({t:'Prices wrong?',s:'Put in what you pay',act:'openPrices()'}))}
+  ${(n=>`<button class="pill ${n?'p ':''}w" style="margin:16px 0 2px" onclick="openRemake()">${n?`Take out the ${esc(n.replace('firm ',''))}`:'Remake my list'}</button>`)(listOf(noInPlan().map(id=>ING[id].n)))}
+  ${card(row({t:'Prices wrong?',s:'Put in what you pay',act:'openPrices()'}))}
   ${SHOP.map(([g,t])=>{const l=ids.filter(i=>ING[i].g===g).sort((a,b)=>ING[a].n.localeCompare(ING[b].n));return l.length?sec(t,l.map(id=>ln(id,esc(cap(ING[id].n)),[gbp(packCost(id,s.o[id])),need(id,s.o[id]),stock(id)?'Some left from last week':'',fzTxt(id,s.o[id],s.fz[id]||0),ING[id].s||''].filter(Boolean).join('. '),buy(id,s.o[id])))):'';}).join('')}
   ${s.x.length?sec('Spices and sauces',s.x.map(n=>ln('@'+n,XN[n]||cap(n),gbp(XPRICE[n]||1)+'. Lasts for months'))):''}
   <button class="pill p w" style="margin-top:18px" onclick="sendList()">Send list</button>`;},{full:true});}
@@ -2126,7 +2129,44 @@ const CUPB=[...LASTS];
 const haveChips=l=>`<div class="pills wrap" style="margin:0">${l.map(([k,n])=>`<button class="pill s ${have(k)?'on':''}" aria-pressed="${have(k)}" onclick="togHave('${k}')">${n}</button>`).join('')}</div>`;
 const haveBody=(ids,xs)=>`<div class="lab" style="margin:18px 0 10px">Food</div>${haveChips(ids.map(id=>[id,esc(cap(ING[id].n))]))}<div class="lab" style="margin:22px 0 10px">Spices and sauces</div>${haveChips(xs.map(x=>['@'+x,XN[x]||cap(x)]))}`;
 function togHave(k){const h=M().have;if(h[k])delete h[k];else h[k]=1;save();sheets.at(-1).draw();}
-function openHave(){const p=M().plan,ids=Object.keys(planGrams(p.days)).sort((a,b)=>LASTS.has(b)-LASTS.has(a)||ING[a].n.localeCompare(ING[b].n)),xs=[...planX(p.days)].sort();sheet(()=>`${head('What have you got?','Tap anything you’ve got enough of')}${haveBody(ids,xs)}<button class="pill p w" style="margin-top:22px" onclick="closeSheet();sheets.at(-1)?.draw();renderAll()">Done</button>`,{full:true});}
+/* ---------- remake the list: what you've got, and what you don't want ---------- */
+const ahead=()=>M().plan.days.map(d=>({items:d.date<todayISO()?[]:d.items.filter(x=>!x.ate)}));
+/* leftovers of something already cooked can stay */
+const swappable=(ds,i,it)=>ds[i].date>=todayISO()&&!it.ate&&!it.left&&!RECIPES[it.r].out;
+const noInPlan=()=>{const no=banned(),ds=M().plan.days,o=new Set();ds.forEach((d,i)=>d.items.forEach(it=>{if(swappable(ds,i,it))for(const id in it.a)if(no.has(id))o.add(id);}));return[...o];};
+let RM=null;
+function openRemake(){const m=M();RM={got:new Set([...Object.keys(m.have),...Object.keys(m.got)]),no:new Set(m.no)};
+  const g=planGrams(ahead()),ids=Object.keys(g).sort((a,b)=>ING[a].n.localeCompare(ING[b].n)),xs=[...planX(ahead())].sort();
+  const pre=noInPlan();pre.forEach(id=>RM.no.add(id));
+  const ln=(k,t,sub,ban)=>{const on=RM.got.has(k),no=RM.no.has(k);return`<div class="row ${no?'gone':''}"><span class="l">${t}<small>${no?'Off the list, meals get swapped':sub}</small></span>${no?'':`<button class="pill s ${on?'on':''}" aria-pressed="${on}" aria-label="Got ${t}" onclick="rmTog('got','${k}')">${on?'Got it':'Got it?'}</button>`}${ban?`<button class="round ${no?'on':''}" aria-pressed="${no}" aria-label="Don’t want ${t}" onclick="rmTog('no','${k}')">${ic('ban')}</button>`:''}</div>`;};
+  sheet(()=>{const off=[...RM.no].filter(id=>ING[id]&&!ids.includes(id)),n=ids.filter(id=>!RM.got.has(id)&&!RM.no.has(id)).length;
+    return`${head('Remake my list',pre.length&&pre.every(id=>RM.no.has(id))?`${cap(listOf(pre.map(id=>esc(ING[id].n.replace('firm ','')))))} will come out. Tap what you’ve got, and cross out anything else`:'Tap what you’ve got, and cross out what you don’t want')}
+  ${SHOP.map(([c,t])=>{const l=ids.filter(id=>ING[id].g===c);return l.length?sec(t,l.map(id=>ln(id,esc(cap(ING[id].n)),'You need '+qty(id,g[id]),1))):'';}).join('')}
+  ${xs.length?sec('Spices and sauces',xs.map(x=>ln('@'+x,XN[x]||cap(x),'A little'))):''}
+  ${off.length?`<div class="lab" style="margin:22px 0 10px">You don’t want these. Tap to put back</div><div class="pills wrap" style="margin:0">${off.map(id=>`<button class="pill s on" onclick="rmTog('no','${id}')">${esc(cap(ING[id].n))}</button>`).join('')}</div>`:''}
+  <button class="pill p w" style="margin-top:22px" onclick="remake()">Remake, ${plural(n,'thing')} to buy</button>`;},{full:true});}
+function rmTog(k,id){const s=RM[k];s.has(id)?s.delete(id):s.add(id);if(k==='no')RM.got.delete(id);sheets.at(-1).draw();}
+/* picks you've ruled out come off, and there is always at least one main and one carb left */
+function tidyPicks(){const m=M(),no=banned(),out=k=>Object.keys(ING).filter(id=>pickOf(id)===k).every(id=>no.has(id));
+  for(const g in m.picks)m.picks[g]=m.picks[g].filter(k=>!out(k));
+  for(const g of['p','c'])if(!m.picks[g].length){const k=PICK[g].map(x=>x[0]).find(x=>!out(x));if(k)m.picks[g].push(k);}}
+/* swap only the meals that use something you don't want. Tries a few ways, keeps the one that hits your goals for the least money */
+function dropNo(){const p=M().plan,no=banned(),src=JSON.stringify(p.days);let best=null,bs=1e9,names=0;
+  for(let n=0;n<8;n++){p.days=JSON.parse(src);let c=0;const ds=p.days;
+    ds.forEach((d,i)=>{let hit=false;d.items.forEach((it,j)=>{if(!swappable(ds,i,it)||!Object.keys(it.a).some(id=>no.has(id)))return;
+        let r=RECIPES[it.r];if(hasNo(r,no)){const near=planGrams(ahead()),week={};ds.forEach(q=>q.items.forEach(x=>week[RECIPES[x.r].k]=(week[RECIPES[x.r].k]||0)+1));
+          const sc=x=>(M().like[x.id]===1?2:0)-2*(week[x.k]||0)-.5*x.i.filter(y=>!near[y.id]&&!have(y.id)).length+Math.random()*2;
+          const l=options(it.slot,it.slot==='s'||it.slot==='l'?Math.min(1,d.t):d.t).filter(x=>!hasNo(x,no)).map(x=>[sc(x)-(d.items.some(q=>q.r===x.id)?20:0),x]).sort((a,b)=>b[0]-a[0]);if(!l.length)return;r=l[0][1];c++;}
+        const o=newItem(it.slot,r,{});if(it.w)o.w=it.w;if(it.auto)o.auto=true;d.items[j]=o;hit=true;});
+      if(hit)settle(i);});
+    const v=ds.filter(d=>d.date>=todayISO()&&!hits(d)).length*6+tillFor(ds)+noInPlan().length*50;if(v<bs){bs=v;best=ds;names=c;}}
+  p.days=best;return names;}
+function remake(){const m=M(),g=planGrams(ahead()),ks=[...Object.keys(g),...[...planX(ahead())].map(x=>'@'+x)],R=RM;closeSheet();
+  const was=JSON.stringify(app);let n=0;
+  m.no=[...R.no].filter(id=>ING[id]);ks.forEach(k=>{if(R.got.has(k)){if(!m.got[k])m.have[k]=1;}else{delete m.have[k];delete m.got[k];}});tidyPicks();
+  if(noInPlan().length)keepGot(()=>{n=dropNo();});
+  save();renderAll();const bad=noInPlan();
+  toast(bad.length?`Couldn’t swap out the ${ING[bad[0]].n}`:n?`New list. ${plural(n,'meal')} swapped`:'New list',()=>{app=JSON.parse(was);save();renderAll();});}
 function openPrices(){const s=shopping(),ids=Object.keys(s.o).sort((a,b)=>ING[a].n.localeCompare(ING[b].n));sheet(`${head('Prices',`${STORES.find(x=>x[0]===M().shop)[1]}, December 2026. Change any that are wrong`)}${M().shop==='lidl'?'<div class="lab" style="margin:0 0 14px">Lidl doesn’t put its prices online, so these are Aldi’s. Which? found the two within 1% of each other.</div>':''}${card(ids.map(id=>inRow(`${esc(cap(ING[id].n))}<small>${ING[id].pk?ING[id].pk[1]+(ING[id].pk[0]>=1000?`, ${ING[id].pk[0]/1000} ${ING[id].ml?'litres':'kg'}`:ING[id].u?'':`, ${ING[id].pk[0]} ${ING[id].ml?'ml':'g'}`):'each'}${isEst(id)&&!M().price?.[id]?'. My estimate':''}</small>`,'pr_'+id,priceOf(id).toFixed(2))))}<button class="pill p w" style="margin-top:18px" onclick="savePrices()">Save</button>`,{full:true});}
 function setShop(s){M().shop=s;useShop(s);save();renderAll();}
 const shopPills=c=>`<div class="pills wrap" style="margin:0">${STORES.map(([k,n])=>`<button class="pill s ${M().shop===k?'on':''}" aria-pressed="${M().shop===k}" onclick="setShop('${k}')">${n}${c?` ${gbp(tillAt(k)).replace(/\.\d+$/,'')}`:''}</button>`).join('')}</div>`;
@@ -2281,16 +2321,16 @@ function wizard(){const t=todayISO();
     <div class="pills" style="margin-top:22px">${s&&!WZ.one?`<button class="pill" style="min-height:58px;flex:.5" onclick="wz(-1)">Back</button>`:''}<button class="pill p" style="min-height:58px;font-size:18px" ${okP?'':'disabled'} onclick="${WZ.one?'wzDone()':'wz(1)'}">${WZ.one?'Done':s<5?'Next':WZ.days<7?'Make my plan':'Make my week'}</button></div>`;},
   {full:true,after:b=>{const f=(id,k)=>{const e=b.querySelector('#'+id);if(e)e.oninput=()=>{const v=num(e.value);if(v>0){WZ[k]=v;wzSplit();}};};f('gCal','cal');f('gPro','pro');}});}
 function setMeals(n){const m=M();m.n=n;for(const k in m.week)delete m.week[k].n;save();sheets.at(-1).draw();}
-function togPick(k,id){const a=M().picks[k],i=a.indexOf(id);i<0?a.push(id):a.splice(i,1);save();sheets.at(-1).draw();}
+function togPick(k,id){const a=M().picks[k],i=a.indexOf(id);if(i<0){a.push(id);M().no=M().no.filter(x=>pickOf(x)!==id);}else a.splice(i,1);save();sheets.at(-1).draw();}
 function cyc(d,k){const w={...M().week[dowOf(d)]},v=wk(d)[k];w[k]=k==='n'?(v>=5?2:v+1):(v+1)%3;if(k==='n'&&w.n===M().n)delete w.n;M().week[dowOf(d)]=w;save();sheets.at(-1).draw();}
 const wzTidy=()=>{WZ.cal=Math.min(6000,Math.max(1200,Math.round(WZ.cal)));WZ.pro=Math.min(300,Math.max(40,Math.round(WZ.pro)));};
 function wzDone(){wzTidy();closeSheet();sheets.at(-1)?.draw();}
 function makeWeek(){wzTidy();const{start:st,cal,pro,left,use,days:nd}=WZ;closeAll();change(`One shop covers you until ${fmtDate(addDays(st,nd-1),{weekday:'long'})}`,()=>{const p=app.profile,o=split(cal,pro);if(cal!==+p.calories)app.calAdjustedOn=todayISO();Object.assign(p,{calories:cal,protein:pro,...o});M().stock=Object.fromEntries(Object.entries(left).filter(([k])=>use.has(k)));buildPlan(st,nd);});MD=st;go('meals');}
 function wz(n){wzTidy();WZ.step+=n;if(WZ.step>5)return makeWeek();const s=sheets.at(-1);s.draw();s.el.querySelector('.sbody').scrollTop=0;}
 const kitchenBody=()=>{const m=M(),tg=(l,a,f)=>`<div class="pills wrap" style="margin:0">${l.map(x=>`<button class="pill s ${a.includes(x[0])?'on':''}" aria-pressed="${a.includes(x[0])}" onclick="${f}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
-  return`<div class="lab" style="margin:18px 0 10px">What you’ve got</div>${tg(KIT,m.kit,'togKit')}<div class="lab" style="margin:22px 0 10px">Can’t eat</div>${tg(AVOID.map(a=>[a[0],a[0]]),m.avoid,'togAvoid')}${card(row({t:'Leftovers for lunch',s:'Cook dinner once, eat it twice',on:m.left,act:'M().left=!M().left;save();sheets.at(-1).draw()'}))}`;};
+  return`<div class="lab" style="margin:18px 0 10px">What you’ve got</div>${tg(KIT,m.kit,'togKit')}<div class="lab" style="margin:22px 0 10px">Can’t eat</div>${tg(AVOID.map(a=>[a[0],a[0]]),m.avoid,'togAvoid')}${m.no.length?`<div class="lab" style="margin:22px 0 10px">Don’t want</div>${tg(m.no.map(id=>[id,esc(cap(ING[id].n))]),m.no,'togNo')}`:''}${card(row({t:'Leftovers for lunch',s:'Cook dinner once, eat it twice',on:m.left,act:'M().left=!M().left;save();sheets.at(-1).draw()'}))}`;};
 const tog=(a,x)=>{const i=a.indexOf(x);i<0?a.push(x):a.splice(i,1);save();sheets.at(-1).draw();};
-const togKit=x=>tog(M().kit,x),togAvoid=x=>tog(M().avoid,x);
+const togKit=x=>tog(M().kit,x),togAvoid=x=>tog(M().avoid,x),togNo=x=>tog(M().no,x);
 
 /* ---------- on Home and Food ---------- */
 function nextMeal(){const p=M().plan,t=todayISO(),i=p?p.days.findIndex(d=>d.date===t):-1;if(i<0)return null;const l=slotsOf(p.days[i]),x=l.find(z=>!z.it.ate);return x?{i,j:x.i,it:x.it}:{i,done:true};}
