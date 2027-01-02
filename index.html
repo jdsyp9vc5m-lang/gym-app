@@ -2010,8 +2010,13 @@ function keepGot(fn){const a=planGrams(M().plan.days),b0={};for(const id in a)b0
 function buildPlan(start,n=7){
   const dates=Array.from({length:n},(_,i)=>addDays(start,i));
   const m=M();if(m.plan)m.last=[...new Set(m.plan.days.flatMap(d=>d.items.filter(i=>i.slot==='d').map(i=>i.r)))];
-  m.plan={start,days:bestDays(dates),goal:goalKey()};Object.keys(m.got).forEach(k=>{if(k[0]==='@')m.have[k]=1;});m.got={};m.used=true;
+  m.plan={start,days:bestDays(dates),goal:goalKey()};Object.keys(m.got).forEach(k=>{if(k[0]==='@')m.have[k]=1;});m.got={};m.used=true;m.made=madeKey();
 }
+/* food picks or budget changed since the week was made (or an older week that left out the meat) */
+const madeKey=()=>{const m=M();return JSON.stringify([[...m.picks.p].sort(),[...m.picks.c].sort(),m.budget,m.n]);};
+const stale=()=>{const m=M(),l=m.plan?m.plan.days.filter(fresh):[];return l.length>0&&(m.made?m.made!==madeKey():l.length>2&&meatShort(l)>0);};
+function remakeNow(){openPicks(true,true);makeWeek();}
+function openFancy(){openPicks(true,true);WZ.step=1;WZ.one=WZ.go=true;sheets.at(-1).draw();}
 const goalKey=()=>FK.map(([k])=>app.profile[k]).join();
 const planDay=d=>M().plan?.days.find(x=>x.date===d)||null;
 const cost7=()=>M().plan?tillFor(M().plan.days):0;
@@ -2173,11 +2178,12 @@ PAGES.meals=()=>{
   const end=m.plan.days.at(-1).date,over=t>end,nx=nextShop();
   return`${top}
   <div class="card hero"><div class="lab" style="font-size:15px">${d.date===t?'Today':fmtDate(d.date,{weekday:'long',day:'numeric',month:'long'})}</div><div class="big m">${cu(Math.round(x.calories))}<span class="u">kcal</span></div><div class="sub ${ok?'good':''}">${nf(x.protein)} g protein${ok?', all goals hit':` of ${p.protein} g`}</div>${tube(pct(ate.calories,x.calories))}</div>
-  ${over?`<button class="pill p w main" onclick="openPicks()">${t===nx?'Shop day. ':''}Plan next week</button>`:m.plan.goal!==goalKey()&&m.plan.days.some(fresh)?`<button class="pill p w main" onclick="refit()">Match my new goals</button>`:`<button class="pill p w main" onclick="openShop()">${ic('cart')}Shopping list${left?` · ${left}`:''}</button>`}
+  ${over?`<button class="pill p w main" onclick="openPicks()">${t===nx?'Shop day. ':''}Plan next week</button>`:m.plan.goal!==goalKey()&&m.plan.days.some(fresh)?`<button class="pill p w main" onclick="refit()">Match my new goals</button>`:`${stale()?`<button class="pill p w main" onclick="remakeNow()">Make my new meals</button>`:''}<button class="pill ${stale()?'':'p'} w main" onclick="openShop()">${ic('cart')}Shopping list${left?` · ${left}`:''}</button>`}
   <div class="card pad"><div class="week">${m.plan.days.map((q,k)=>{const done=q.items.every(z=>z.ate);return`<button onclick="MD='${q.date}';draw()" aria-label="${fmtDate(q.date)}" aria-pressed="${k===i}"><i class="${k===i?'now':done?'g':''}">${done&&k!==i?ic('check'):+q.date.slice(8)}</i>${fmtDate(q.date,{weekday:'narrow'})}</button>`;}).join('')}</div></div>
   ${Math.abs(dr)>=100?`<div class="card"><div class="next"><div><div class="lab">Not in the plan</div><h2>${dr>0?`${nf(dr)} kcal extra`:`${nf(-dr)} kcal less`}</h2></div><button class="pill" onclick="fixToday(${i})">Fix today</button></div></div>`:''}
   <div class="card">${mealRows(i)}${df.length?`<button class="row" onclick="thawed('${d.date}')"><span class="lead">${ic('snow')}</span><span class="l">Freezer to fridge<small>${esc(thawTxt(df))}. Never out on the side.</small></span><span class="v">Done?</span></button>`:''}</div>
   <div class="card">${row({lead:`<span class="lead">${ic('cart')}</span>`,t:`Next shop ${nx===t?'today':nx===addDays(t,1)?'tomorrow':nx<t?'due':fmtDate(nx,{weekday:'long'})}`,s:left?'First, get this list in one go':'You’ve got everything until then',act:over||!left&&nx===addDays(t,1)?'openPicks()':'openShop()'})}</div>
+  <div class="card">${row({t:'What do you fancy?',s:names('p'),act:'openFancy()'})}</div>
   ${three([['shuffle','Shuffle','shuffle()'],['edit','New plan','openPicks()'],['book','Recipes',"go('book')"]])}
   ${tiles([{t:'Protein',v:`<b>${nf(x.protein)}</b> of ${p.protein} g`,c:good('protein')},{t:'Carbs',v:`<b>${nf(x.carbs)}</b> of ${p.carbs} g`,c:good('carbs')},{t:'Fat',v:`<b>${nf(x.fats)}</b> of ${p.fats} g`,c:good('fats')},{t:'Food shop',v:`<b>${gbp(cost7())}</b>${m.budget?` of £${bud()}`:''}`,c:m.budget?(cost7()<=bud()+.5?'good':'bad'):'',act:'openShop()'}])}`;
 };
@@ -2279,7 +2285,7 @@ function openPicks(first,redo){const sm=M().used&&first!==true;WZ={step:0,one:fa
   WZ.have=Object.fromEntries([...Object.keys(M().have).filter(k=>WZ.redo||k[0]==='@'||LASTS.has(k)),...Object.keys(M().got).filter(k=>k[0]==='@')].map(k=>[k,1]));closeAll();if(sm)openNew();else wizard();}
 const names=(k)=>{const m=M(),l=PICK[k].filter(x=>m.picks[k].includes(x[0])).map(x=>x[1]);return l.length>3?`${l.slice(0,3).join(', ')} and ${l.length-3} more`:listOf(l)||'None';};
 function openNew(){sheet(()=>{const m=M(),odd=Object.values(m.week).filter(w=>(w.t??1)!==1||(w.s??1)!==1||w.n).length,L=Object.keys(WZ.left);
-  return`${head('New plan')}${whenBody()}${card(row({t:'Goals',s:`${nf(WZ.cal)} kcal, ${WZ.pro} g protein${m.budget?`, £${shopBudget(m.budget,WZ.days)}`:''}`,act:'wzOne(0)'}),row({t:'Mains and carbs',s:names('p')+'. '+names('c'),act:'wzOne(1)'}),row({t:'Veg and snacks',s:names('v')+'. '+names('b'),act:'wzOne(2)'}),row({t:'Your week',s:`${m.n} meals a day${odd?`, ${plural(odd,'day')} changed`:''}`,act:'wzOne(3)'}),row({t:'Kitchen',s:m.avoid.length?'No '+listOf(m.avoid.map(x=>x.toLowerCase())):`${m.kit.length} things to cook with`,act:'wzOne(4)'}),row({t:'Already got',s:Object.keys(WZ.have).length?listOf(Object.keys(WZ.have).slice(0,3).map(k=>k[0]==='@'?(XN[k.slice(1)]||k.slice(1)).toLowerCase():ING[k].n))+(Object.keys(WZ.have).length>3?` and ${Object.keys(WZ.have).length-3} more`:''):'Nothing yet',act:'wzOne(5)'}))}
+  return`${head('New plan')}${whenBody()}${card(row({t:'What do you fancy?',s:names('p')+'. '+names('c'),act:'wzOne(1)'}),row({t:'Goals',s:`${nf(WZ.cal)} kcal, ${WZ.pro} g protein${m.budget?`, £${shopBudget(m.budget,WZ.days)}`:''}`,act:'wzOne(0)'}),row({t:'Veg and snacks',s:names('v')+'. '+names('b'),act:'wzOne(2)'}),row({t:'Your week',s:`${m.n} meals a day${odd?`, ${plural(odd,'day')} changed`:''}`,act:'wzOne(3)'}),row({t:'Kitchen',s:m.avoid.length?'No '+listOf(m.avoid.map(x=>x.toLowerCase())):`${m.kit.length} things to cook with`,act:'wzOne(4)'}),row({t:'Already got',s:Object.keys(WZ.have).length?listOf(Object.keys(WZ.have).slice(0,3).map(k=>k[0]==='@'?(XN[k.slice(1)]||k.slice(1)).toLowerCase():ING[k].n))+(Object.keys(WZ.have).length>3?` and ${Object.keys(WZ.have).length-3} more`:''):'Nothing yet',act:'wzOne(5)'}))}
   ${L.length?`<div class="lab" style="margin:22px 0 10px">Use up from last week</div><div class="pills wrap" style="margin:0">${L.map(id=>`<button class="pill s ${WZ.use.has(id)?'on':''}" aria-pressed="${WZ.use.has(id)}" onclick="WZ.use.has('${id}')?WZ.use.delete('${id}'):WZ.use.add('${id}');sheets.at(-1).draw()">${esc(cap(ING[id].n))}</button>`).join('')}</div>`:''}
   <button class="pill p w" style="margin-top:22px" onclick="makeWeek()">${WZ.days<7?'Make my plan':'Make my week'}</button>`;},{full:true});}
 function wzOne(k){WZ.step=k;WZ.one=true;wizard();}
@@ -2298,7 +2304,7 @@ function wizard(){const t=todayISO();
       ()=>kitchenBody(),()=>haveBody()][s]();
     const okP=s<1||m.picks.p.length>0&&m.picks.c.length>0;
     return`${head(['Your goals','What do you fancy?','And with it?','Your week','Your kitchen','What have you already got?'][s],s===5?'It stays off your shopping list':WZ.one?'':`${s+1} of 6`)}${WZ.one?'':bar((s+1)/6*100)}${body}
-    <div class="pills stick" style="margin-top:22px">${s&&!WZ.one?`<button class="pill" style="min-height:58px;flex:.5" onclick="wz(-1)">Back</button>`:''}<button class="pill p" style="min-height:58px;font-size:18px" ${okP?'':'disabled'} onclick="${WZ.one?'wzDone()':'wz(1)'}">${WZ.one?'Done':s<5?'Next':WZ.days<7?'Make my plan':'Make my week'}</button></div>`;},
+    <div class="pills stick" style="margin-top:22px">${s&&!WZ.one?`<button class="pill" style="min-height:58px;flex:.5" onclick="wz(-1)">Back</button>`:''}<button class="pill p" style="min-height:58px;font-size:18px" ${okP?'':'disabled'} onclick="${WZ.go?'makeWeek()':WZ.one?'wzDone()':'wz(1)'}">${WZ.go?WZ.days<7?'Make my plan':'Make my week':WZ.one?'Done':s<5?'Next':WZ.days<7?'Make my plan':'Make my week'}</button></div>`;},
   {full:true,after:b=>{const f=(id,k)=>{const e=b.querySelector('#'+id);if(e)e.oninput=()=>{const v=num(e.value);if(v>0){WZ[k]=v;wzSplit();}};};f('gCal','cal');f('gPro','pro');}});}
 function setMeals(n){const m=M();m.n=n;for(const k in m.week)delete m.week[k].n;save();sheets.at(-1).draw();}
 function togPick(k,id){const a=M().picks[k],i=a.indexOf(id);if(i<0){a.push(id);M().no=M().no.filter(x=>pickOf(x)!==id);}else a.splice(i,1);save();sheets.at(-1).draw();}
@@ -2551,7 +2557,12 @@ if(app.meals&&!app.meals.sn){app.meals.sn=1;if(M().plan)keepGot(()=>M().plan.day
 save();applyTheme();go('home');
 /* Works with no signal once it has been opened from its web link */
 if('serviceWorker'in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
-  navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.();
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{});
+  /* an app left open never reloads by itself: look for a new version when it's opened again, and switch when nothing is in progress */
+  let newer=false,had=!!navigator.serviceWorker.controller;const swap=()=>{if(newer&&!sheets.length&&['home','food','meals','progress'].includes(page)&&!$('rest').classList.contains('on'))location.reload();};
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had){newer=true;swap();}had=true;});
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden){swap();navigator.serviceWorker.getRegistration().then(g=>g?.update()).catch(()=>{});}});
+  navigator.storage?.persist?.();
   navigator.serviceWorker.ready.then(()=>setTimeout(async()=>{   // save the photos for your own workouts, for gyms with bad signal
     if(navigator.connection?.saveData)return;
     try{const c=await caches.open('photos-1');
