@@ -230,7 +230,7 @@ select.pick{appearance:none;-webkit-appearance:none;width:100%;min-height:52px;b
 .meal{align-items:center;} .meal .l{padding:2px 0;} button.lead{position:relative;} button.lead::after{content:"";position:absolute;inset:-12px;} .meal .l small:first-child{margin:0 0 2px;} .meal .step1{font-weight:400;line-height:1.38;}
 .gone .l,.gone .v{opacity:.5;} .meal .lead:not(.on){box-shadow:inset 0 0 0 1.5px var(--dim);background:none;} button.row .lead:not(.on){box-shadow:inset 0 0 0 1.5px var(--dim);background:none;} .row .lead svg.i{width:14px;height:14px;}
 .lead:has(>svg.i:only-child){flex:none;} .tag{font-size:13px;font-weight:600;color:var(--dim);background:var(--tile);border-radius:99px;padding:7px 13px;}
-.stick{position:sticky;bottom:0;z-index:2;margin-top:22px;} .stick .pill{box-shadow:0 8px 28px rgba(0,0,0,.45);} .row .round.on{background:var(--btn);color:var(--btn-ink);box-shadow:none;} .row>.pill.s{flex:none;} .whn{text-align:center;font-weight:600;font-size:19px;margin:16px 0 2px;} .whn small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px;}
+.stick{position:sticky;bottom:0;z-index:2;} .stick .pill{box-shadow:0 8px 28px rgba(0,0,0,.4);} .stick .pill:not(.p){background:#333336;} [data-look=light] .stick .pill:not(.p){background:#d9d9de;} .whn{text-align:center;font-weight:600;font-size:19px;margin:16px 0 2px;} .whn small{display:block;font-weight:400;font-size:14px;color:var(--dim);margin-top:3px;}
 .week i{font-style:normal;font-weight:600;font-size:14px;color:var(--text);} .week i.now{background:var(--btn);color:var(--btn-ink);box-shadow:none;}
 .wkh,.wkr{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px 54px;gap:8px;} .wkh{padding:0 18px;text-align:center;margin-bottom:-8px;} .wkr .pill{padding:0;}
 
@@ -1952,7 +1952,7 @@ const canReheat=()=>M().kit.includes('micro')||M().kit.includes('pan');
 function makeDays(dates,before,lam=0,tries=60){
   const m=M(),pk=m.picks,opt={},O=(s,t)=>opt[s+t]??=options(s,t);
   const vary=(l,sc)=>{let b=null,bs=-1e9;l.forEach(r=>{const s=sc(r)+Math.random()*2.2-lam*rc(r);if(s>bs){bs=s;b=r;}});return b;};
-  const last=new Set(m.last),T1=r=>(m.like[r.id]===1?2.4:0)-(last.has(r.id)&&m.like[r.id]!==1?1.6:0)+.9*r.i.filter(x=>stock(x.id)>=x.b*.8).length;
+  const last=new Set(m.last),T1=r=>(m.like[r.id]===1?2.4:0)-(last.has(r.id)&&m.like[r.id]!==1?1.6:0)+.9*r.i.filter(x=>stock(x.id)>=x.b*.8||have(x.id)&&!LASTS.has(x.id)).length;
   const rcs={},rc=r=>rcs[r.id]??=1.6*r.i.reduce((a,x)=>a+gramCost(x.id,x.b),0);
   let best=null,bs=-1e9;
   for(let n=0;n<tries;n++){
@@ -2003,7 +2003,7 @@ function keepGot(fn){const a=planGrams(M().plan.days),b0={};for(const id in a)b0
 function buildPlan(start,n=7){
   const dates=Array.from({length:n},(_,i)=>addDays(start,i));
   const m=M();if(m.plan)m.last=[...new Set(m.plan.days.flatMap(d=>d.items.filter(i=>i.slot==='d').map(i=>i.r)))];
-  m.plan={start,days:bestDays(dates),goal:goalKey()};Object.keys(m.got).forEach(k=>{if(k[0]==='@')m.have[k]=1;});m.got={};for(const k in m.have)if(k[0]!=='@'&&!LASTS.has(k))delete m.have[k];m.used=true;
+  m.plan={start,days:bestDays(dates),goal:goalKey()};Object.keys(m.got).forEach(k=>{if(k[0]==='@')m.have[k]=1;});m.got={};m.used=true;
 }
 const goalKey=()=>FK.map(([k])=>app.profile[k]).join();
 const planDay=d=>M().plan?.days.find(x=>x.date===d)||null;
@@ -2120,54 +2120,18 @@ function openShop(){sheet(()=>{const s=shopping(),got=M().got,ids=Object.keys(s.
   <div class="big m">${gbp(cost7())}</div><div class="sub ${bud()?(cost7()<=bud()+.5?'good':'bad'):''}">at the till${bud()?`, ${cost7()<=bud()+.5?'inside':'over'} your £${bud()}`:''}</div>
   <div style="margin:14px 0 4px">${shopPills(1)}</div>
   ${tiles([{t:'You’ll eat',v:gbp(used7()),s:M().plan.days.length<7?span(M().plan.start,M().plan.days.length).replace(/(\w{3})\w*day/g,'$1'):'This week'},{t:'Left for next week',v:gbp(Math.max(0,cost7()-used7())),s:'Goes into your next plan'}])}
-  <button class="pill p w" style="margin:16px 0 2px" onclick="openRemake()">Remake my list</button>
+  <button class="pill p w" style="margin:16px 0 2px" onclick="openPicks(true,true)">Remake my list</button>
   ${card(row({t:'Prices wrong?',s:'Put in what you pay',act:'openPrices()'}))}
   ${SHOP.map(([g,t])=>{const l=ids.filter(i=>ING[i].g===g).sort((a,b)=>ING[a].n.localeCompare(ING[b].n));return l.length?sec(t,l.map(id=>ln(id,esc(cap(ING[id].n)),[gbp(packCost(id,s.o[id])),need(id,s.o[id]),stock(id)?'Some left from last week':'',fzTxt(id,s.o[id],s.fz[id]||0),ING[id].s||''].filter(Boolean).join('. '),buy(id,s.o[id])))):'';}).join('')}
   ${s.x.length?sec('Spices and sauces',s.x.map(n=>ln('@'+n,XN[n]||cap(n),gbp(XPRICE[n]||1)+'. Lasts for months'))):''}
   <button class="pill p w" style="margin-top:18px" onclick="sendList()">Send list</button>`;},{full:true});}
 const CUPB=[...LASTS];
-const haveChips=l=>`<div class="pills wrap" style="margin:0">${l.map(([k,n])=>`<button class="pill s ${have(k)?'on':''}" aria-pressed="${have(k)}" onclick="togHave('${k}')">${n}</button>`).join('')}</div>`;
-const haveBody=(ids,xs)=>`<div class="lab" style="margin:18px 0 10px">Food</div>${haveChips(ids.map(id=>[id,esc(cap(ING[id].n))]))}<div class="lab" style="margin:22px 0 10px">Spices and sauces</div>${haveChips(xs.map(x=>['@'+x,XN[x]||cap(x)]))}`;
-function togHave(k){const h=M().have;if(h[k])delete h[k];else h[k]=1;save();sheets.at(-1).draw();}
-/* ---------- remake the list: what you've got, and what you don't want ---------- */
-const ahead=()=>M().plan.days.map(d=>({items:d.date<todayISO()?[]:d.items.filter(x=>!x.ate)}));
-/* leftovers of something already cooked can stay */
-const swappable=(ds,i,it)=>ds[i].date>=todayISO()&&!it.ate&&!it.left&&!RECIPES[it.r].out;
-const noInPlan=()=>{const no=banned(),ds=M().plan.days,o=new Set();ds.forEach((d,i)=>d.items.forEach(it=>{if(swappable(ds,i,it))for(const id in it.a)if(no.has(id))o.add(id);}));return[...o];};
-let RM=null;
-function openRemake(){const m=M(),old=RM?.start===m.plan.start?RM:null;RM={start:m.plan.start,got:new Set([...Object.keys(m.have),...Object.keys(m.got),...(old?.got||[])]),no:new Set([...m.no,...(old?.no||[])])};RM.no.forEach(k=>RM.got.delete(k));
-  const g=planGrams(ahead()),ids=Object.keys(g).sort((a,b)=>ING[a].n.localeCompare(ING[b].n)),xs=[...planX(ahead())].sort();
-  noInPlan().forEach(id=>RM.no.add(id));
-  const ln=(k,t,sub,ban)=>{const on=RM.got.has(k),no=RM.no.has(k);return`<div class="row ${no?'gone':''}"><span class="l">${t}<small>${no?'Off the list, meals get swapped':sub}</small></span>${no?'':`<button class="pill s ${on?'on':''}" aria-pressed="${on}" aria-label="Got ${t}" onclick="rmTog('got','${k}')">${on?'Got it':'Got it?'}</button>`}${ban?`<button class="round ${no?'on':''}" aria-pressed="${no}" aria-label="Don’t want ${t}" onclick="rmTog('no','${k}')">${ic('ban')}</button>`:''}</div>`;};
-  sheet(()=>{const off=[...RM.no].filter(id=>ING[id]&&!ids.includes(id));
-    return`${head('Remake my list','Tap what you’ve got. Cross out what you don’t want')}
-  ${SHOP.map(([c,t])=>{const l=ids.filter(id=>ING[id].g===c);return l.length?sec(t,l.map(id=>ln(id,esc(cap(ING[id].n)),'You need '+qty(id,g[id]),1))):'';}).join('')}
-  ${xs.length?sec('Spices and sauces',xs.map(x=>ln('@'+x,XN[x]||cap(x),'A little'))):''}
-  ${off.length?`<div class="lab" style="margin:22px 0 10px">You don’t want these. Tap to put back</div><div class="pills wrap" style="margin:0">${off.map(id=>`<button class="pill s on" onclick="rmTog('no','${id}')">${esc(cap(ING[id].n))}</button>`).join('')}</div>`:''}
-  <div class="stick"><button class="pill p w" onclick="remake()">Remake my list</button></div>`;},{full:true});}
-function rmTog(k,id){const s=RM[k];s.has(id)?s.delete(id):s.add(id);if(k==='no')RM.got.delete(id);sheets.at(-1).draw();}
-/* picks you've ruled out come off, and there is always at least one main and one carb left */
-function tidyPicks(){const m=M(),no=banned(),out=k=>Object.keys(ING).filter(id=>pickOf(id)===k).every(id=>no.has(id));
-  for(const g in m.picks)m.picks[g]=m.picks[g].filter(k=>!out(k));
-  for(const g of['p','c'])if(!m.picks[g].length){const k=PICK[g].map(x=>x[0]).find(x=>!out(x));if(k)m.picks[g].push(k);}}
-/* swap only the meals that use something you don't want. Tries a few ways, keeps the one that hits your goals for the least money */
-function dropNo(){const p=M().plan,no=banned(),src=JSON.stringify(p.days);let best=null,bs=1e9,names=0;
-  for(let n=0;n<8;n++){p.days=JSON.parse(src);let c=0;const ds=p.days;
-    ds.forEach((d,i)=>{let hit=false;d.items.forEach((it,j)=>{if(!swappable(ds,i,it)||!Object.keys(it.a).some(id=>no.has(id)))return;
-        let r=RECIPES[it.r];if(hasNo(r,no)){const near=planGrams(ahead()),week={};ds.forEach(q=>q.items.forEach(x=>week[RECIPES[x.r].k]=(week[RECIPES[x.r].k]||0)+1));
-          const sc=x=>(M().like[x.id]===1?2:0)-2*(week[x.k]||0)-.5*x.i.filter(y=>!near[y.id]&&!have(y.id)).length+Math.random()*2;
-          const l=options(it.slot,it.slot==='s'||it.slot==='l'?Math.min(1,d.t):d.t).filter(x=>!hasNo(x,no)).map(x=>[sc(x)-(d.items.some(q=>q.r===x.id)?20:0),x]).sort((a,b)=>b[0]-a[0]);if(!l.length)return;r=l[0][1];c++;}
-        const o=newItem(it.slot,r,{});if(it.w)o.w=it.w;if(it.auto)o.auto=true;d.items[j]=o;hit=true;});
-      if(hit)settle(i);});
-    const v=ds.filter(d=>d.date>=todayISO()&&!hits(d)).length*6+tillFor(ds)+noInPlan().length*50;if(v<bs){bs=v;best=ds;names=c;}}
-  p.days=best;return names;}
-function remake(){const m=M(),g=planGrams(ahead()),ks=[...Object.keys(g),...[...planX(ahead())].map(x=>'@'+x)],R=RM;RM=null;closeSheet();
-  const was=JSON.stringify(app);let n=0;
-  m.no=[...R.no].filter(id=>ING[id]);ks.forEach(k=>{if(R.got.has(k)){if(!m.got[k])m.have[k]=1;}else{delete m.have[k];delete m.got[k];}});tidyPicks();
-  if(noInPlan().length)keepGot(()=>{n=dropNo();});
-  save();renderAll();const bad=noInPlan();
-  {const b=sheets.at(-1)?.el.querySelector('.sbody');if(b)b.scrollTop=0;}
-  const left=Object.keys(shopping().o).filter(k=>!m.got[k]).length;toast(bad.length?`Couldn’t swap out the ${ING[bad[0]].n}`:`${left} to buy${n?`, ${plural(n,'meal')} swapped`:''}`,()=>{app=JSON.parse(was);save();renderAll();});}
+const wzHas=k=>!!WZ.have[k]||WZ.use.has(k);
+const haveChips=l=>`<div class="pills wrap" style="margin:0">${l.map(([k,n])=>`<button class="pill s ${wzHas(k)?'on':''}" aria-pressed="${wzHas(k)}" onclick="togHave('${k}')">${n}</button>`).join('')}</div>`;
+/* everything you picked, and everything that lasts */
+function haveBody(){const no=banned(),has=allPicks(),ids=Object.keys(ING).filter(id=>!ING[id].out&&!no.has(id)&&(CUPB.includes(id)||has.has(pickOf(id))||wzHas(id))),h=(t,l)=>l.length?`<div class="lab" style="margin:20px 0 10px">${t}</div>${haveChips(l)}`:'';
+  return SHOP.map(([g,t])=>h(t,ids.filter(id=>ING[id].g===g).sort((a,b)=>ING[a].n.localeCompare(ING[b].n)).map(id=>[id,esc(cap(ING[id].n))]))).join('')+h('Spices and sauces',Object.keys(XPRICE).sort().map(x=>['@'+x,XN[x]||cap(x)]));}
+function togHave(k){if(wzHas(k)){delete WZ.have[k];WZ.use.delete(k);}else WZ.have[k]=1;sheets.at(-1).draw();}
 function openPrices(){const s=shopping(),ids=Object.keys(s.o).sort((a,b)=>ING[a].n.localeCompare(ING[b].n));sheet(`${head('Prices',`${STORES.find(x=>x[0]===M().shop)[1]}, December 2026. Change any that are wrong`)}${M().shop==='lidl'?'<div class="lab" style="margin:0 0 14px">Lidl doesn’t put its prices online, so these are Aldi’s. Which? found the two within 1% of each other.</div>':''}${card(ids.map(id=>inRow(`${esc(cap(ING[id].n))}<small>${ING[id].pk?ING[id].pk[1]+(ING[id].pk[0]>=1000?`, ${ING[id].pk[0]/1000} ${ING[id].ml?'litres':'kg'}`:ING[id].u?'':`, ${ING[id].pk[0]} ${ING[id].ml?'ml':'g'}`):'each'}${isEst(id)&&!M().price?.[id]?'. My estimate':''}</small>`,'pr_'+id,priceOf(id).toFixed(2))))}<button class="pill p w" style="margin-top:18px" onclick="savePrices()">Save</button>`,{full:true});}
 function setShop(s){M().shop=s;useShop(s);save();renderAll();}
 const shopPills=c=>`<div class="pills wrap" style="margin:0">${STORES.map(([k,n])=>`<button class="pill s ${M().shop===k?'on':''}" aria-pressed="${M().shop===k}" onclick="setShop('${k}')">${n}${c?` ${gbp(tillAt(k)).replace(/\.\d+$/,'')}`:''}</button>`).join('')}</div>`;
@@ -2297,10 +2261,13 @@ const segB=(l,cur,f,st='')=>`<div class="seg" style="${st}">${l.map(([v,n])=>`<b
 const whenBody=()=>{const t=todayISO(),wd=a=>fmtDate(a,{weekday:'short'}),run=a=>[0,1,2,3,4,5,6].map(k=>addDays(a,k)),h=x=>`<div class="lab" style="margin:16px 0 10px">${x}</div>`,far=WZ.start>addDays(t,6);
   return`${h('Weekly shop day')}${segB([0,1,2,3,4,5,6].map(k=>[k,wd(addDays('2027-01-04',k))]),M().shopDay,k=>`setShopDay(${k})`)}${h('Plan from')}${segB(run(far?WZ.start:t).map(d=>[d,wd(d)]),WZ.start,d=>`setStart('${d}')`)}${h('Until')}${segB(run(WZ.start).map((d,k)=>[k+1,wd(d)]),WZ.days,n=>`setUntil(${n})`)}<div class="whn">${span(WZ.start,WZ.days)}<small>${plural(WZ.days,'day')}, one shop</small></div>`;};
 function setUntil(n){WZ.days=n;sheets.at(-1).draw();}
-function openPicks(first){const sm=M().used&&first!==true;WZ={step:0,one:false,left:surplus(),start:null,cal:+app.profile.calories,pro:+app.profile.protein};const h=new Date().getHours(),t=todayISO();WZ.start=h>=15?addDays(t,1):t;const pl=M().plan;if(pl&&pl.days.at(-1).date>=t&&pl.days.at(-1).date<=addDays(t,2))WZ.start=addDays(pl.days.at(-1).date,1);WZ.use=new Set(Object.keys(WZ.left));WZ.days=dayPick(WZ.start);closeAll();if(sm)openNew();else wizard();}
+/* redo: the whole setup again for the days you're already planning */
+function openPicks(first,redo){const sm=M().used&&first!==true;WZ={step:0,one:false,left:surplus(),start:null,cal:+app.profile.calories,pro:+app.profile.protein};const h=new Date().getHours(),t=todayISO();WZ.start=h>=15?addDays(t,1):t;const pl=M().plan;if(pl&&pl.days.at(-1).date>=t&&pl.days.at(-1).date<=addDays(t,2))WZ.start=addDays(pl.days.at(-1).date,1);WZ.use=new Set(Object.keys(WZ.left));WZ.days=dayPick(WZ.start);
+  if(redo&&pl){const a=pl.start>t?pl.start:h>=15||planDay(t)?.items.some(x=>x.ate)?addDays(t,1):t,n=pl.days.filter(d=>d.date>=a).length;if(n){WZ.start=a;WZ.days=n;WZ.redo=true;}}
+  WZ.have=Object.fromEntries([...Object.keys(M().have).filter(k=>WZ.redo||k[0]==='@'||LASTS.has(k)),...Object.keys(M().got).filter(k=>k[0]==='@')].map(k=>[k,1]));closeAll();if(sm)openNew();else wizard();}
 const names=(k)=>{const m=M(),l=PICK[k].filter(x=>m.picks[k].includes(x[0])).map(x=>x[1]);return l.length>3?`${l.slice(0,3).join(', ')} and ${l.length-3} more`:listOf(l)||'None';};
 function openNew(){sheet(()=>{const m=M(),odd=Object.values(m.week).filter(w=>(w.t??1)!==1||(w.s??1)!==1||w.n).length,L=Object.keys(WZ.left);
-  return`${head('New plan')}${whenBody()}${card(row({t:'Goals',s:`${nf(WZ.cal)} kcal, ${WZ.pro} g protein${m.budget?`, £${shopBudget(m.budget,WZ.days)}`:''}`,act:'wzOne(0)'}),row({t:'Mains and carbs',s:names('p')+'. '+names('c'),act:'wzOne(1)'}),row({t:'Veg and snacks',s:names('v')+'. '+names('b'),act:'wzOne(2)'}),row({t:'Your week',s:`${m.n} meals a day${odd?`, ${plural(odd,'day')} changed`:''}`,act:'wzOne(3)'}),row({t:'Kitchen',s:m.avoid.length?'No '+listOf(m.avoid.map(x=>x.toLowerCase())):`${m.kit.length} things to cook with`,act:'wzOne(4)'}),row({t:'In the cupboard',s:Object.keys(m.have).length?listOf(Object.keys(m.have).slice(0,3).map(k=>k[0]==='@'?(XN[k.slice(1)]||k.slice(1)).toLowerCase():ING[k].n))+(Object.keys(m.have).length>3?` and ${Object.keys(m.have).length-3} more`:''):'Nothing yet',act:'wzOne(5)'}))}
+  return`${head('New plan')}${whenBody()}${card(row({t:'Goals',s:`${nf(WZ.cal)} kcal, ${WZ.pro} g protein${m.budget?`, £${shopBudget(m.budget,WZ.days)}`:''}`,act:'wzOne(0)'}),row({t:'Mains and carbs',s:names('p')+'. '+names('c'),act:'wzOne(1)'}),row({t:'Veg and snacks',s:names('v')+'. '+names('b'),act:'wzOne(2)'}),row({t:'Your week',s:`${m.n} meals a day${odd?`, ${plural(odd,'day')} changed`:''}`,act:'wzOne(3)'}),row({t:'Kitchen',s:m.avoid.length?'No '+listOf(m.avoid.map(x=>x.toLowerCase())):`${m.kit.length} things to cook with`,act:'wzOne(4)'}),row({t:'Already got',s:Object.keys(WZ.have).length?listOf(Object.keys(WZ.have).slice(0,3).map(k=>k[0]==='@'?(XN[k.slice(1)]||k.slice(1)).toLowerCase():ING[k].n))+(Object.keys(WZ.have).length>3?` and ${Object.keys(WZ.have).length-3} more`:''):'Nothing yet',act:'wzOne(5)'}))}
   ${L.length?`<div class="lab" style="margin:22px 0 10px">Use up from last week</div><div class="pills wrap" style="margin:0">${L.map(id=>`<button class="pill s ${WZ.use.has(id)?'on':''}" aria-pressed="${WZ.use.has(id)}" onclick="WZ.use.has('${id}')?WZ.use.delete('${id}'):WZ.use.add('${id}');sheets.at(-1).draw()">${esc(cap(ING[id].n))}</button>`).join('')}</div>`:''}
   <button class="pill p w" style="margin-top:22px" onclick="makeWeek()">${WZ.days<7?'Make my plan':'Make my week'}</button>`;},{full:true});}
 function wzOne(k){WZ.step=k;WZ.one=true;wizard();}
@@ -2316,17 +2283,17 @@ function wizard(){const t=todayISO();
       ()=>chips('p','Meat, fish and more')+chips('c','Carbs'),()=>chips('v','Veg')+chips('b','Breakfast and snacks'),
       ()=>`${L('Times you eat a day')}${seg([2,3,4,5].map(n=>[n,n]),m.n,n=>`setMeals(${n})`)}
         <div class="wkh" style="margin-top:20px"><span></span><span class="lab">Time</span><span class="lab">Dinner</span><span class="lab">Meals</span></div>${card(Array.from({length:WZ.days},(_,i)=>{const d=addDays(WZ.start,i),w=wk(d),D=fmtDate(d,{weekday:'long'}),b=(k,on,v,a)=>`<button class="pill s ${on?'on':''}" onclick="cyc('${d}','${k}')" aria-label="${a} on ${D}: ${v}">${v}</button>`;return`<div class="row wkr"><span class="l" aria-label="${D}">${fmtDate(d,{weekday:'short'})}</span>${b('t',w.t!==1,['Busy','Normal','Lots'][w.t],'Time')}${b('s',w.s!==1,SIZES[w.s],'Dinner')}${b('n',w.n!==m.n,w.n,'Meals')}</div>`;}))}`,
-      ()=>kitchenBody(),()=>haveBody(CUPB.slice().sort((a,b)=>ING[a].n.localeCompare(ING[b].n)),Object.keys(XPRICE).sort())][s]();
+      ()=>kitchenBody(),()=>haveBody()][s]();
     const okP=s<1||m.picks.p.length>0&&m.picks.c.length>0;
-    return`${head(['Your goals','What do you fancy?','And with it?','Your week','Your kitchen','Already in the cupboard?'][s],WZ.one?(s===5?'So you don’t pay for it twice':''):`${s+1} of 6`)}${WZ.one?'':bar((s+1)/6*100)}${body}
-    <div class="pills" style="margin-top:22px">${s&&!WZ.one?`<button class="pill" style="min-height:58px;flex:.5" onclick="wz(-1)">Back</button>`:''}<button class="pill p" style="min-height:58px;font-size:18px" ${okP?'':'disabled'} onclick="${WZ.one?'wzDone()':'wz(1)'}">${WZ.one?'Done':s<5?'Next':WZ.days<7?'Make my plan':'Make my week'}</button></div>`;},
+    return`${head(['Your goals','What do you fancy?','And with it?','Your week','Your kitchen','What have you already got?'][s],s===5?'It stays off your shopping list':WZ.one?'':`${s+1} of 6`)}${WZ.one?'':bar((s+1)/6*100)}${body}
+    <div class="pills stick" style="margin-top:22px">${s&&!WZ.one?`<button class="pill" style="min-height:58px;flex:.5" onclick="wz(-1)">Back</button>`:''}<button class="pill p" style="min-height:58px;font-size:18px" ${okP?'':'disabled'} onclick="${WZ.one?'wzDone()':'wz(1)'}">${WZ.one?'Done':s<5?'Next':WZ.days<7?'Make my plan':'Make my week'}</button></div>`;},
   {full:true,after:b=>{const f=(id,k)=>{const e=b.querySelector('#'+id);if(e)e.oninput=()=>{const v=num(e.value);if(v>0){WZ[k]=v;wzSplit();}};};f('gCal','cal');f('gPro','pro');}});}
 function setMeals(n){const m=M();m.n=n;for(const k in m.week)delete m.week[k].n;save();sheets.at(-1).draw();}
 function togPick(k,id){const a=M().picks[k],i=a.indexOf(id);if(i<0){a.push(id);M().no=M().no.filter(x=>pickOf(x)!==id);}else a.splice(i,1);save();sheets.at(-1).draw();}
 function cyc(d,k){const w={...M().week[dowOf(d)]},v=wk(d)[k];w[k]=k==='n'?(v>=5?2:v+1):(v+1)%3;if(k==='n'&&w.n===M().n)delete w.n;M().week[dowOf(d)]=w;save();sheets.at(-1).draw();}
 const wzTidy=()=>{WZ.cal=Math.min(6000,Math.max(1200,Math.round(WZ.cal)));WZ.pro=Math.min(300,Math.max(40,Math.round(WZ.pro)));};
 function wzDone(){wzTidy();closeSheet();sheets.at(-1)?.draw();}
-function makeWeek(){wzTidy();const{start:st,cal,pro,left,use,days:nd}=WZ;closeAll();change(`One shop covers you until ${fmtDate(addDays(st,nd-1),{weekday:'long'})}`,()=>{const p=app.profile,o=split(cal,pro);if(cal!==+p.calories)app.calAdjustedOn=todayISO();Object.assign(p,{calories:cal,protein:pro,...o});M().stock=Object.fromEntries(Object.entries(left).filter(([k])=>use.has(k)));buildPlan(st,nd);});MD=st;go('meals');}
+function makeWeek(){wzTidy();const{start:st,cal,pro,left,use,days:nd}=WZ;closeAll();change(`One shop covers you until ${fmtDate(addDays(st,nd-1),{weekday:'long'})}`,()=>{const p=app.profile,o=split(cal,pro);if(cal!==+p.calories)app.calAdjustedOn=todayISO();Object.assign(p,{calories:cal,protein:pro,...o});M().have={...WZ.have};Object.keys(M().got).forEach(k=>{if(k[0]==='@')delete M().got[k];});M().stock=Object.fromEntries(Object.entries(left).filter(([k])=>use.has(k)));buildPlan(st,nd);});MD=st;go('meals');if(WZ.redo)openShop();}
 function wz(n){wzTidy();WZ.step+=n;if(WZ.step>5)return makeWeek();const s=sheets.at(-1);s.draw();s.el.querySelector('.sbody').scrollTop=0;}
 const kitchenBody=()=>{const m=M(),tg=(l,a,f)=>`<div class="pills wrap" style="margin:0">${l.map(x=>`<button class="pill s ${a.includes(x[0])?'on':''}" aria-pressed="${a.includes(x[0])}" onclick="${f}('${x[0]}')">${x[1]}</button>`).join('')}</div>`;
   return`<div class="lab" style="margin:18px 0 10px">What you’ve got</div>${tg(KIT,m.kit,'togKit')}<div class="lab" style="margin:22px 0 10px">Can’t eat</div>${tg(AVOID.map(a=>[a[0],a[0]]),m.avoid,'togAvoid')}${m.no.length?`<div class="lab" style="margin:22px 0 10px">Don’t want</div>${tg(m.no.map(id=>[id,esc(cap(ING[id].n))]),m.no,'togNo')}`:''}${card(row({t:'Leftovers for lunch',s:'Cook dinner once, eat it twice',on:m.left,act:'M().left=!M().left;save();sheets.at(-1).draw()'}))}`;};
